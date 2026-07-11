@@ -70,10 +70,24 @@ export function validateImageContent(type: string, bytes: Buffer): boolean {
 const SVG_DENYLIST: RegExp[] = [
 	/<script/i,
 	/javascript:/i,
-	/on[a-z]+\s*=/i,
+	// Anchored to attribute position: requires a preceding whitespace, quote,
+	// or `<` so legit attribute names like `patternContentUnits` (which
+	// contain "on" + letters + "=" as a substring) aren't misflagged.
+	/[\s"'<]on[a-z]+\s*=/i,
 	/<foreignObject/i,
 	/href\s*=\s*["']?\s*data:/i,
-	/<use[^>]+href\s*=\s*["']?\s*http/i,
+	// External <use> references: catches http:, https:, and protocol-relative
+	// (//host/...) hrefs, which browsers resolve just like an absolute URL.
+	/<use[^>]+href\s*=\s*["']?\s*(?:https?:|\/\/)/i,
+	// XML character/entity references can smuggle a javascript:/data: URI
+	// past the substring checks above (e.g. `&#106;avascript:`), since they
+	// decode at render time. Reject any reference beyond the five predefined
+	// XML entities (amp, lt, gt, quot, apos) — logo SVGs don't need them.
+	/&#/i,
+	/&(?!amp;|lt;|gt;|quot;|apos;)[a-z][a-z0-9]*;/i,
+	// Custom entity declarations in an internal DTD subset (classic XXE/entity
+	// expansion vector).
+	/<!ENTITY/i,
 ];
 
 /** Conservative denylist check for SVG payloads. False positives on
