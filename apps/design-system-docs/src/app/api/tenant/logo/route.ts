@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { requireOwnedTenant } from '@/lib/platform/tenant-auth';
 import { updateTenantSettings } from '@/lib/platform/tenants';
 import { getServiceClient } from '@/lib/platform/supabase';
+import { svgIsSafe, validateImageContent } from '@/lib/validate-image';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -29,10 +30,18 @@ export async function POST(req: NextRequest) {
 	if (!ext) return NextResponse.json({ error: 'png, jpeg, svg or webp only.' }, { status: 400 });
 	if (file.size > MAX_BYTES) return NextResponse.json({ error: 'Max 512kB.' }, { status: 400 });
 
+	const bytes = Buffer.from(await file.arrayBuffer());
+	if (!validateImageContent(file.type, bytes)) {
+		return NextResponse.json({ error: 'File content does not match its type.' }, { status: 400 });
+	}
+	if (file.type === 'image/svg+xml' && !svgIsSafe(bytes.toString('utf8'))) {
+		return NextResponse.json({ error: 'SVG contains disallowed content.' }, { status: 400 });
+	}
+
 	const path = `${auth.tenant.id}.${ext}`;
 	const { error } = await client.storage
 		.from('tenant-logos')
-		.upload(path, file, { upsert: true, contentType: file.type });
+		.upload(path, bytes, { upsert: true, contentType: file.type });
 	if (error) return NextResponse.json({ error: 'Upload failed.' }, { status: 500 });
 
 	const { data } = client.storage.from('tenant-logos').getPublicUrl(path);
