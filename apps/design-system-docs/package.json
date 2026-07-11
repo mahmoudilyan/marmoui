@@ -19,6 +19,7 @@
     "generate:content": "fumadocs-mdx",
     "type-check": "tsc --noEmit",
     "lint": "next lint",
+    "test": "vitest run",
     "clean": "rm -rf .next storybook-static node_modules .source",
     "chromatic": "pnpm dlx chromatic",
     "predev": "node scripts/dev-sync-patterns.mjs",
