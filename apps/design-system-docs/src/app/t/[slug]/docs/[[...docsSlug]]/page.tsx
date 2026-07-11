@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { source } from '@/lib/source';
 import { useMDXComponents } from '@/mdx-components';
+import { getEntitlement } from '@/lib/entitlement';
 import { resolveAuthorizedTenant } from '@/lib/platform/tenant-auth';
 import { getTenantPage } from '@/lib/platform/tenant-pages';
 import { tenantCssVars } from '@/lib/tenant-theme';
@@ -36,6 +37,11 @@ export default async function TenantDocPage({ params }: { params: Promise<Params
 	const components = useMDXComponents({});
 	const cssVars = tenantCssVars(tenant.tokens);
 	const hasTenantProse = !!override && override.content.trim().length > 0;
+	// The dev bypass (MARMO_DEV_PRO) can render this page without a session —
+	// and even reports authenticated without an email — but saves resolve the
+	// account by email. Only offer the editor when a save can actually succeed.
+	const { authenticated, email } = await getEntitlement();
+	const canEdit = authenticated && !!email;
 
 	return (
 		<div style={cssVars as React.CSSProperties} className="flex min-h-screen flex-col bg-bg">
@@ -56,11 +62,20 @@ export default async function TenantDocPage({ params }: { params: Promise<Params
 							>
 								← {tenant.name}
 							</Link>
-							<TenantPageEditor
-								pageSlug={pageSlug}
-								initialContent={override?.content ?? null}
-								initialSlots={override?.slots ?? {}}
-							/>
+							{canEdit ? (
+								<TenantPageEditor
+									pageSlug={pageSlug}
+									initialContent={override?.content ?? null}
+									initialSlots={override?.slots ?? {}}
+								/>
+							) : (
+								<Link
+									href="/signin"
+									className="rounded-md border border-border-secondary bg-panel px-3 py-1.5 text-xs font-semibold text-ink hover:border-ink/30"
+								>
+									Sign in to edit
+								</Link>
+							)}
 						</div>
 					</div>
 				</div>

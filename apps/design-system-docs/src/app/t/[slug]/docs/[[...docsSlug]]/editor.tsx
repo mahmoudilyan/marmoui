@@ -21,7 +21,7 @@ export function TenantPageEditor({
 	const [usageRules, setUsageRules] = useState(initialSlots.usageRules ?? '');
 	const [doText, setDoText] = useState((initialSlots.do ?? []).join('\n'));
 	const [dontText, setDontText] = useState((initialSlots.dont ?? []).join('\n'));
-	const [state, setState] = useState<'idle' | 'saving' | 'error'>('idle');
+	const [state, setState] = useState<'idle' | 'saving' | 'error' | 'unauthed'>('idle');
 
 	if (!pageSlug) return null;
 
@@ -46,7 +46,7 @@ export function TenantPageEditor({
 			return;
 		}
 		if (!res.ok) {
-			setState('error');
+			setState(res.status === 401 ? 'unauthed' : 'error');
 			return;
 		}
 		setState('idle');
@@ -109,6 +109,15 @@ export function TenantPageEditor({
 				</div>
 				{state === 'error' && (
 					<p className="mt-3 text-xs font-medium text-red-600">Save failed — try again.</p>
+				)}
+				{state === 'unauthed' && (
+					<p className="mt-3 text-xs font-medium text-red-600">
+						Your session expired —{' '}
+						<a href="/signin" className="underline">
+							sign in
+						</a>{' '}
+						and try again.
+					</p>
 				)}
 				<div className="mt-5 flex justify-end gap-2">
 					<button

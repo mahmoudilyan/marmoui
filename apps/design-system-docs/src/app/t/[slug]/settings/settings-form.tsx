@@ -18,32 +18,52 @@ export function SettingsForm({
 	const [name, setName] = useState(initialName);
 	const [scope, setScope] = useState(initialScope);
 	const [logoUrl, setLogoUrl] = useState(initialLogoUrl);
-	const [status, setStatus] = useState<'idle' | 'busy' | 'error'>('idle');
+	const [status, setStatus] = useState<'idle' | 'busy' | 'error' | 'unauthed'>('idle');
+
+	function failFrom(res: Response | null) {
+		setStatus(res?.status === 401 ? 'unauthed' : 'error');
+	}
 
 	async function save() {
 		setStatus('busy');
-		const res = await fetch('/api/tenant', {
-			method: 'PATCH',
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ name, mcpScope: scope }),
-		});
-		setStatus(res.ok ? 'idle' : 'error');
-		if (res.ok) router.refresh();
+		let res: Response;
+		try {
+			res = await fetch('/api/tenant', {
+				method: 'PATCH',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ name, mcpScope: scope }),
+			});
+		} catch {
+			failFrom(null);
+			return;
+		}
+		if (!res.ok) {
+			failFrom(res);
+			return;
+		}
+		setStatus('idle');
+		router.refresh();
 	}
 
 	async function uploadLogo(file: File) {
 		setStatus('busy');
-		const form = new FormData();
-		form.set('file', file);
-		const res = await fetch('/api/tenant/logo', { method: 'POST', body: form });
-		if (res.ok) {
-			const json = (await res.json()) as { logoUrl: string };
-			setLogoUrl(json.logoUrl);
-			setStatus('idle');
-			router.refresh();
-		} else {
-			setStatus('error');
+		let res: Response;
+		try {
+			const form = new FormData();
+			form.set('file', file);
+			res = await fetch('/api/tenant/logo', { method: 'POST', body: form });
+		} catch {
+			failFrom(null);
+			return;
 		}
+		if (!res.ok) {
+			failFrom(res);
+			return;
+		}
+		const json = (await res.json()) as { logoUrl: string };
+		setLogoUrl(json.logoUrl);
+		setStatus('idle');
+		router.refresh();
 	}
 
 	return (
@@ -103,6 +123,15 @@ export function SettingsForm({
 			</div>
 
 			{status === 'error' && <p className="text-xs font-medium text-red-600">Something failed — retry.</p>}
+			{status === 'unauthed' && (
+				<p className="text-xs font-medium text-red-600">
+					Your session expired —{' '}
+					<a href="/signin" className="underline">
+						sign in
+					</a>{' '}
+					and try again.
+				</p>
+			)}
 			<div>
 				<button
 					type="button"
