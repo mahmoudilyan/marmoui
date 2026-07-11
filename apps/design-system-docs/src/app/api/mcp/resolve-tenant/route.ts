@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { resolveAccountByMcpToken, isPlatformConfigured } from '@/lib/platform/entitlements';
 import { getTenantForAccount } from '@/lib/platform/tenants';
+import { listTenantPages } from '@/lib/platform/tenant-pages';
+import { slotsToOverrideText } from '@/lib/tenant-slots';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -48,16 +50,28 @@ export async function GET(request: NextRequest) {
 	// tokens into the MCP theme shape (the MCP falls back to the Marmo default).
 	const tenant = resolved.plan === 'pro' ? await getTenantForAccount(resolved.account.id) : null;
 
+	// Structured slots (ADR-0008): tenant page edits reach generation only via
+	// these blocks — component doc slugs map to component override text.
+	const componentOverrides: Record<string, string> = {};
+	if (tenant) {
+		const pages = await listTenantPages(tenant.id);
+		for (const page of pages) {
+			const match = page.slug.match(/^components\/([a-z0-9-]+)$/);
+			if (!match) continue;
+			const text = slotsToOverrideText(page.slots);
+			if (text) componentOverrides[match[1]] = text;
+		}
+	}
+
 	return NextResponse.json({
 		tenantId: resolved.account.id,
 		tenantName: tenant?.name ?? resolved.account.email,
 		tenantSlug: tenant?.slug ?? fallbackSlug,
 		plan: resolved.plan,
-		// Raw DESIGN.md frontmatter — the MCP turns this into the mandatory
-		// brand CSS override block in get_design_guidelines.
+		mcpScope: tenant?.mcpScope ?? 'blended',
 		designTokens: tenant?.tokens ?? null,
 		theme: null,
-		componentOverrides: {},
+		componentOverrides,
 		customPatterns: {},
 	});
 }
