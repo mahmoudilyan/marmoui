@@ -2,9 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ComponentGallery } from '@/components/component-gallery';
-import { getEntitlement } from '@/lib/entitlement';
-import { upsertAccount } from '@/lib/platform/entitlements';
-import { getTenantBySlug, type Tenant } from '@/lib/platform/tenants';
+import { resolveAuthorizedTenant } from '@/lib/platform/tenant-auth';
 import { tenantCssVars, tenantPalette } from '@/lib/tenant-theme';
 import { SiteHeader } from '@/components/site-header';
 
@@ -21,23 +19,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
  * /t/[slug] — a Tenant Docs Site (ADR-0006): the Marmo component library
  * rendered in the tenant's own tokens. Members-only: the signed-in account
  * must own the tenant; everyone else gets a 404 (never a "this exists but
- * you can't see it" signal).
+ * you can't see it" signal). Authorization now lives in
+ * `@/lib/platform/tenant-auth` so API routes can share the same rule.
  */
-async function resolveAuthorizedTenant(slug: string): Promise<Tenant | null> {
-	const tenant = await getTenantBySlug(slug);
-	if (!tenant) return null;
-
-	// Local/dev preview bypass, mirroring the rest of the entitlement stack.
-	if (process.env.MARMO_DEV_PRO === 'true') return tenant;
-
-	const { authenticated, email } = await getEntitlement();
-	if (!authenticated || !email) return null;
-
-	const account = await upsertAccount(email);
-	if (!account || account.id !== tenant.accountId) return null;
-	return tenant;
-}
-
 export default async function TenantSitePage({ params }: { params: Promise<Params> }) {
 	const { slug } = await params;
 	const tenant = await resolveAuthorizedTenant(slug);
