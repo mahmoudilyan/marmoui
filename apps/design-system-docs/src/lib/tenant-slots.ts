@@ -50,9 +50,10 @@ export function sanitizeSlots(input: unknown): TenantPageSlots {
 	if (dontList) out.dont = dontList;
 
 	if (typeof raw.propDefaults === 'object' && raw.propDefaults !== null && !Array.isArray(raw.propDefaults)) {
-		const entries = Object.entries(raw.propDefaults as Record<string, unknown>)
+		const entries = (Object.entries(raw.propDefaults as Record<string, unknown>)
 			.filter(([, v]) => typeof v === 'string')
-			.slice(0, MAX_DEFAULTS) as Array<[string, string]>;
+			.slice(0, MAX_DEFAULTS) as Array<[string, string]>)
+			.map(([k, v]) => [k.slice(0, 60), v.slice(0, 300)] as [string, string]);
 		if (entries.length > 0) out.propDefaults = Object.fromEntries(entries);
 	}
 	return out;

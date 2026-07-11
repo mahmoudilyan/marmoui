@@ -39,6 +39,14 @@ describe('sanitizeSlots', () => {
 		const out = sanitizeSlots({ usageRules: 'x'.repeat(5000) });
 		expect(out.usageRules!.length).toBe(4000);
 	});
+	it('caps propDefaults key and value lengths', () => {
+		const out = sanitizeSlots({
+			propDefaults: { [`k${'a'.repeat(99)}`]: 'v'.repeat(500) },
+		});
+		const [key, value] = Object.entries(out.propDefaults!)[0];
+		expect(key.length).toBe(60);
+		expect(value.length).toBe(300);
+	});
 });
 
 describe('slotsToOverrideText', () => {

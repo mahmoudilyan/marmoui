@@ -35,6 +35,7 @@ export default async function TenantDocPage({ params }: { params: Promise<Params
 	const MDX = doc.body as any;
 	const components = useMDXComponents({});
 	const cssVars = tenantCssVars(tenant.tokens);
+	const hasTenantProse = !!override && override.content.trim().length > 0;
 
 	return (
 		<div style={cssVars as React.CSSProperties} className="flex min-h-screen flex-col bg-bg">
@@ -64,8 +65,8 @@ export default async function TenantDocPage({ params }: { params: Promise<Params
 					</div>
 				</div>
 				<div className="mx-auto w-full max-w-[64rem] px-4 py-8 md:px-6 lg:py-12">
-					{override ? (
-						<TenantMarkdown content={override.content} />
+					{hasTenantProse ? (
+						<TenantMarkdown content={override!.content} />
 					) : (
 						<div className="docs-prose w-full flex-1 min-w-0 [&>:first-child]:mt-0">
 							<MDX components={components} />
