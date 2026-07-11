@@ -74,6 +74,16 @@ describe('svgIsSafe', () => {
 		expect(svgIsSafe(text)).toBe(false);
 	});
 
+	it('rejects a backslash-backslash protocol-relative external <use> href', () => {
+		const text = '<svg xmlns="http://www.w3.org/2000/svg"><use href="\\\\evil.com/logo.svg#x"/></svg>';
+		expect(svgIsSafe(text)).toBe(false);
+	});
+
+	it('rejects a backslash-slash protocol-relative external <use> href', () => {
+		const text = '<svg xmlns="http://www.w3.org/2000/svg"><use href="\\/evil.com/logo.svg#x"/></svg>';
+		expect(svgIsSafe(text)).toBe(false);
+	});
+
 	it('does not false-positive on an xmlns attribute containing "http"', () => {
 		const text = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10"/></svg>';
 		expect(svgIsSafe(text)).toBe(true);

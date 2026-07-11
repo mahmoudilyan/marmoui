@@ -78,7 +78,8 @@ const SVG_DENYLIST: RegExp[] = [
 	/href\s*=\s*["']?\s*data:/i,
 	// External <use> references: catches http:, https:, and protocol-relative
 	// (//host/...) hrefs, which browsers resolve just like an absolute URL.
-	/<use[^>]+href\s*=\s*["']?\s*(?:https?:|\/\/)/i,
+	// Also matches backslash variants (\\, \/) which WHATWG URL parser normalizes to //.
+	/<use[^>]+href\s*=\s*["']?\s*(?:https?:|[\\/]{2})/i,
 	// XML character/entity references can smuggle a javascript:/data: URI
 	// past the substring checks above (e.g. `&#106;avascript:`), since they
 	// decode at render time. Reject any reference beyond the five predefined
