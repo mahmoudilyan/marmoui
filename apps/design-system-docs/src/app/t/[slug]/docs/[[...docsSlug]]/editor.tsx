@@ -27,18 +27,24 @@ export function TenantPageEditor({
 
 	async function save() {
 		setState('saving');
-		const res = await fetch(`/api/tenant/pages/${pageSlug}`, {
-			method: 'PUT',
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({
-				content,
-				slots: {
-					usageRules: usageRules || undefined,
-					do: doText.split('\n').filter(Boolean),
-					dont: dontText.split('\n').filter(Boolean),
-				},
-			}),
-		});
+		let res: Response;
+		try {
+			res = await fetch(`/api/tenant/pages/${pageSlug}`, {
+				method: 'PUT',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({
+					content,
+					slots: {
+						usageRules: usageRules || undefined,
+						do: doText.split('\n').filter(Boolean),
+						dont: dontText.split('\n').filter(Boolean),
+					},
+				}),
+			});
+		} catch {
+			setState('error');
+			return;
+		}
 		if (!res.ok) {
 			setState('error');
 			return;
