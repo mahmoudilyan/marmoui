@@ -38,11 +38,15 @@ export function TenantSiteCard({
 			const data = (await res.json().catch(() => ({}))) as { error?: string };
 			setStatus('error');
 			setMessage(
-				data.error === 'slug-taken'
-					? 'That slug is taken — pick another.'
-					: data.error === 'invalid-slug'
-						? 'Slugs are 2–40 chars: lowercase letters, numbers, hyphens.'
-						: 'Could not save. Try again.'
+				res.status === 401
+					? 'Your session expired — sign in and try again.'
+					: res.status === 403
+						? 'Publishing your site is a Pro feature — upgrade to unlock it.'
+						: data.error === 'slug-taken'
+							? 'That slug is taken — pick another.'
+							: data.error === 'invalid-slug'
+								? 'Slugs are 2–40 chars: lowercase letters, numbers, hyphens.'
+								: 'Could not save. Try again.'
 			);
 			return;
 		}
