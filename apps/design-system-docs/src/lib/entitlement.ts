@@ -38,7 +38,15 @@ const FREE: Entitlement = { authenticated: false, plan: 'free' };
  */
 export async function getEntitlement(): Promise<Entitlement> {
 	if (process.env.MARMO_DEV_PRO === 'true') {
-		return { authenticated: true, plan: 'pro' };
+		// A complete dev identity: write APIs resolve the account by email, so
+		// the bypass must carry one or every Pro write 401s ("Sign in first.")
+		// while the pages render as Pro. Override with MARMO_DEV_EMAIL to act
+		// as a specific account (e.g. an existing tenant's owner).
+		return {
+			authenticated: true,
+			plan: 'pro',
+			email: process.env.MARMO_DEV_EMAIL || 'dev@marmoui.local',
+		};
 	}
 
 	// Lazy import keeps the Supabase client out of the module graph (and out of
