@@ -570,9 +570,11 @@ function StatusBadge({ status }: { status: NonNullable<ComponentEntry['status']>
 export function ComponentCard({
 	entry,
 	linked = true,
+	hrefBase = '/docs/components',
 }: {
 	entry: ComponentEntry;
 	linked?: boolean;
+	hrefBase?: string;
 }) {
 	if (!linked) {
 		return (
@@ -583,7 +585,7 @@ export function ComponentCard({
 	}
 	return (
 		<Link
-			href={`/docs/components/${entry.slug}`}
+			href={`${hrefBase}/${entry.slug}`}
 			prefetch={true}
 			className="group flex w-[280px] max-w-full flex-col overflow-hidden rounded-lg border border-border bg-panel transition-all duration-200 hover:-translate-y-0.5 hover:border-primary-600/40 hover:shadow-[0_12px_32px_rgba(15,23,42,0.08)]"
 		>
@@ -646,10 +648,12 @@ export function ComponentGallery({
 	query = '',
 	withAnchors = false,
 	linked = true,
+	hrefBase = '/docs/components',
 }: {
 	query?: string;
 	withAnchors?: boolean;
 	linked?: boolean;
+	hrefBase?: string;
 }) {
 	const visible = filterSections(query);
 
@@ -680,7 +684,7 @@ export function ComponentGallery({
 						style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 280px))' }}
 					>
 						{section.items.map(entry => (
-							<ComponentCard key={entry.slug} entry={entry} linked={linked} />
+							<ComponentCard key={entry.slug} entry={entry} linked={linked} hrefBase={hrefBase} />
 						))}
 					</div>
 				</section>

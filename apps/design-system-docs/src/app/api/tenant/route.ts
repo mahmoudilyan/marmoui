@@ -2,7 +2,11 @@ import matter from 'gray-matter';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getEntitlement } from '@/lib/entitlement';
 import { upsertAccount } from '@/lib/platform/entitlements';
-import { getTenantForAccount, upsertTenantForAccount } from '@/lib/platform/tenants';
+import {
+	getTenantForAccount,
+	updateTenantSettings,
+	upsertTenantForAccount,
+} from '@/lib/platform/tenants';
 import type { TenantTokens } from '@/lib/tenant-theme';
 
 export const dynamic = 'force-dynamic';
@@ -81,4 +85,27 @@ export async function POST(request: NextRequest) {
 		name: result.tenant.name,
 		url: `/t/${result.tenant.slug}`,
 	});
+}
+
+export async function PATCH(request: NextRequest) {
+	const { account, error } = await requireProAccount();
+	if (error) return error;
+	const tenant = await getTenantForAccount(account.id);
+	if (!tenant) return NextResponse.json({ error: 'No tenant yet.' }, { status: 404 });
+
+	let body: { name?: unknown; mcpScope?: unknown };
+	try {
+		body = await request.json();
+	} catch {
+		return NextResponse.json({ error: 'Invalid JSON.' }, { status: 400 });
+	}
+	const patch: { name?: string; mcpScope?: 'blended' | 'isolated' } = {};
+	if (typeof body.name === 'string' && body.name.trim()) patch.name = body.name.trim().slice(0, 80);
+	if (body.mcpScope === 'blended' || body.mcpScope === 'isolated') patch.mcpScope = body.mcpScope;
+	if (Object.keys(patch).length === 0) {
+		return NextResponse.json({ error: 'Nothing to update.' }, { status: 400 });
+	}
+	const ok = await updateTenantSettings(tenant.id, patch);
+	if (!ok) return NextResponse.json({ error: 'Update failed.' }, { status: 500 });
+	return NextResponse.json({ ok: true });
 }

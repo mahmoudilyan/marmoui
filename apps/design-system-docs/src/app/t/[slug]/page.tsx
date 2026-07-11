@@ -40,9 +40,21 @@ export default async function TenantSitePage({ params }: { params: Promise<Param
 						<p className="text-xs font-bold uppercase tracking-[0.08em] text-primary-600">
 							Design system
 						</p>
-						<h1 className="mt-1 font-heading text-3xl font-bold tracking-tight text-ink-dark">
-							{tenant.name}
-						</h1>
+						{tenant.logoUrl ? (
+							// eslint-disable-next-line @next/next/no-img-element
+							<img src={tenant.logoUrl} alt={`${tenant.name} logo`} className="mb-3 h-10 w-auto" />
+						) : null}
+						<div className="flex items-center gap-3">
+							<h1 className="mt-1 font-heading text-3xl font-bold tracking-tight text-ink-dark">
+								{tenant.name}
+							</h1>
+							<Link
+								href={`/t/${tenant.slug}/settings`}
+								className="text-xs font-medium text-primary-600 hover:underline"
+							>
+								Settings
+							</Link>
+						</div>
 						<p className="mt-2 max-w-xl text-sm text-ink-light">
 							Every component below renders in your tokens. Agents connected with your MCP token
 							generate against the same values — what you see here is what they build.
@@ -83,7 +95,7 @@ export default async function TenantSitePage({ params }: { params: Promise<Param
 
 				{/* The library, in their tokens */}
 				<div className="mx-auto max-w-[1680px] px-5 py-12 sm:px-8 lg:px-12">
-					<ComponentGallery query="" linked={false} />
+					<ComponentGallery query="" hrefBase={`/t/${tenant.slug}/docs/components`} />
 				</div>
 			</main>
 		</div>
