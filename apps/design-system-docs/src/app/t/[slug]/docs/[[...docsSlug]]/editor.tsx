@@ -67,21 +67,38 @@ export function TenantPageEditor({
 	}
 
 	return (
-		<div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-6">
+		<div
+			className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-6"
+			role="dialog"
+			aria-modal="true"
+			aria-labelledby="tenant-editor-title"
+			onKeyDown={e => {
+				if (e.key === 'Escape' && state !== 'saving') setOpen(false);
+			}}
+		>
 			<div className="w-full max-w-2xl rounded-xl border border-border-secondary bg-bg p-6 shadow-xl">
-				<h2 className="text-sm font-bold text-ink">Edit "{pageSlug}"</h2>
+				<h2 id="tenant-editor-title" className="text-sm font-bold text-ink">
+					Edit "{pageSlug}"
+				</h2>
 				<p className="mt-1 text-xs text-ink-light">
 					Prose is shown on this page. Only the structured fields below feed your MCP generation.
 				</p>
-				<label className="mt-4 block text-xs font-semibold text-ink">Page content (markdown)</label>
+				<label htmlFor="tenant-editor-content" className="mt-4 block text-xs font-semibold text-ink">
+					Page content (markdown)
+				</label>
 				<textarea
+					id="tenant-editor-content"
 					value={content}
 					onChange={e => setContent(e.target.value)}
 					rows={12}
+					autoFocus
 					className="mt-1 w-full rounded-md border border-border-secondary bg-panel p-3 font-mono text-xs text-ink"
 				/>
-				<label className="mt-4 block text-xs font-semibold text-ink">Usage rules (feeds MCP)</label>
+				<label htmlFor="tenant-editor-rules" className="mt-4 block text-xs font-semibold text-ink">
+					Usage rules (feeds MCP)
+				</label>
 				<textarea
+					id="tenant-editor-rules"
 					value={usageRules}
 					onChange={e => setUsageRules(e.target.value)}
 					rows={3}
@@ -89,8 +106,11 @@ export function TenantPageEditor({
 				/>
 				<div className="mt-4 grid grid-cols-2 gap-4">
 					<div>
-						<label className="block text-xs font-semibold text-ink">Do (one per line)</label>
+						<label htmlFor="tenant-editor-do" className="block text-xs font-semibold text-ink">
+							Do (one per line)
+						</label>
 						<textarea
+							id="tenant-editor-do"
 							value={doText}
 							onChange={e => setDoText(e.target.value)}
 							rows={4}
@@ -98,8 +118,11 @@ export function TenantPageEditor({
 						/>
 					</div>
 					<div>
-						<label className="block text-xs font-semibold text-ink">Don't (one per line)</label>
+						<label htmlFor="tenant-editor-dont" className="block text-xs font-semibold text-ink">
+							Don't (one per line)
+						</label>
 						<textarea
+							id="tenant-editor-dont"
 							value={dontText}
 							onChange={e => setDontText(e.target.value)}
 							rows={4}

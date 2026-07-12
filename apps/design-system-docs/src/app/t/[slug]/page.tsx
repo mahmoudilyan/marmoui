@@ -95,6 +95,15 @@ export default async function TenantSitePage({ params }: { params: Promise<Param
 
 				{/* The library, in their tokens */}
 				<div className="mx-auto max-w-[1680px] px-5 py-12 sm:px-8 lg:px-12">
+					<div className="mb-6 flex items-center justify-between">
+						<h2 className="font-heading text-lg font-semibold text-ink-dark">Components</h2>
+						<Link
+							href={`/t/${tenant.slug}/docs`}
+							className="text-xs font-medium text-primary-600 hover:underline"
+						>
+							Browse full docs (foundation, guides, patterns) →
+						</Link>
+					</div>
 					<ComponentGallery query="" hrefBase={`/t/${tenant.slug}/docs/components`} />
 				</div>
 			</main>

@@ -69,8 +69,11 @@ export function SettingsForm({
 	return (
 		<div className="mt-8 flex flex-col gap-8">
 			<div>
-				<label className="block text-xs font-semibold text-ink">Workspace name</label>
+				<label htmlFor="tenant-settings-name" className="block text-xs font-semibold text-ink">
+					Workspace name
+				</label>
 				<input
+					id="tenant-settings-name"
 					value={name}
 					onChange={e => setName(e.target.value)}
 					className="mt-1 w-full rounded-md border border-border-secondary bg-panel p-2.5 text-sm text-ink"
