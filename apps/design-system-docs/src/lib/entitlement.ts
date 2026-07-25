@@ -1,5 +1,6 @@
 import 'server-only';
 import { cookies } from 'next/headers';
+import { LAUNCH_UNLOCK } from '@/lib/launch';
 
 /**
  * The session cookie set after a successful unlock. The Platform (Supabase)
@@ -38,7 +39,15 @@ const FREE: Entitlement = { authenticated: false, plan: 'free' };
  */
 export async function getEntitlement(): Promise<Entitlement> {
 	if (process.env.MARMO_DEV_PRO === 'true') {
-		return { authenticated: true, plan: 'pro' };
+		// A complete dev identity: write APIs resolve the account by email, so
+		// the bypass must carry one or every Pro write 401s ("Sign in first.")
+		// while the pages render as Pro. Override with MARMO_DEV_EMAIL to act
+		// as a specific account (e.g. an existing tenant's owner).
+		return {
+			authenticated: true,
+			plan: 'pro',
+			email: process.env.MARMO_DEV_EMAIL || 'dev@marmoui.local',
+		};
 	}
 
 	// Lazy import keeps the Supabase client out of the module graph (and out of
@@ -57,12 +66,12 @@ export async function getEntitlement(): Promise<Entitlement> {
 		if (user?.email) {
 			if (!isPlatformConfigured()) {
 				// Signed in but no service credentials to read plans (preview env).
-				return { authenticated: true, plan: 'free', email: user.email };
+				return { authenticated: true, plan: LAUNCH_UNLOCK ? 'pro' : 'free', email: user.email };
 			}
 			const account = await upsertAccount(user.email, {
 				marketingOptIn: user.user_metadata?.marketing_opt_in === true,
 			});
-			if (!account) return { authenticated: true, plan: 'free', email: user.email };
+			if (!account) return { authenticated: true, plan: LAUNCH_UNLOCK ? 'pro' : 'free', email: user.email };
 			const plan = await getPlanForAccount(account.id);
 			return { authenticated: true, plan, email: user.email };
 		}

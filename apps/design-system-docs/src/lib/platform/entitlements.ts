@@ -2,6 +2,7 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import { createHash, randomBytes } from 'node:crypto';
 import { SESSION_COOKIE, type Plan } from '@/lib/entitlement';
+import { LAUNCH_UNLOCK } from '@/lib/launch';
 import { getServiceClient, isPlatformConfigured } from './supabase';
 
 /**
@@ -113,6 +114,9 @@ export async function upsertAccountEntitlement(
 
 /** Look up an account's plan. Defaults to 'free' when no row exists. */
 export async function getPlanForAccount(accountId: string): Promise<Plan> {
+	// Launch phase: every signed-up account is fully unlocked (see lib/launch.ts).
+	// Billing keeps writing real plans underneath; enforcement is one flag away.
+	if (LAUNCH_UNLOCK) return 'pro';
 	const client = getServiceClient();
 	if (!client) return 'free';
 

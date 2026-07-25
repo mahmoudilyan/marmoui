@@ -8,6 +8,10 @@ import { source } from '@/lib/source';
 
 interface DocsSidebarProps {
 	tree: typeof source.pageTree;
+	/** Prepended to every page URL — lets the tenant mirror (`/t/<slug>`) reuse
+	 * the shared tree whose URLs are rooted at `/docs`. */
+	urlPrefix?: string;
+	className?: string;
 }
 
 function ChevronIcon({ open, className }: { open: boolean; className?: string }) {
@@ -49,12 +53,12 @@ function getFirstPageUrl(item: any): string | null {
 	return null;
 }
 
-function SidebarLink({ item, pathname }: { item: any; pathname: string }) {
+function SidebarLink({ item, pathname, urlPrefix }: { item: any; pathname: string; urlPrefix: string }) {
 	const isActive = pathname === item.url;
 	return (
 		<li>
 			<Link
-				href={item.url}
+				href={`${urlPrefix}${item.url}`}
 				className={cn(
 					'flex items-center rounded-md px-3 py-1.5 text-[13px] transition-colors',
 					'text-ink hover:bg-accent hover:text-ink-dark',
@@ -68,7 +72,7 @@ function SidebarLink({ item, pathname }: { item: any; pathname: string }) {
 	);
 }
 
-function SidebarFolder({ item, pathname }: { item: any; pathname: string }) {
+function SidebarFolder({ item, pathname, urlPrefix }: { item: any; pathname: string; urlPrefix: string }) {
 	const router = useRouter();
 	const isChildActive = hasActiveChild(item, pathname);
 	const [open, setOpen] = useState(false);
@@ -86,7 +90,7 @@ function SidebarFolder({ item, pathname }: { item: any; pathname: string }) {
 			// Navigate to the first page in this folder
 			if (!isChildActive) {
 				const firstUrl = getFirstPageUrl(item);
-				if (firstUrl) router.push(firstUrl);
+				if (firstUrl) router.push(`${urlPrefix}${firstUrl}`);
 			}
 		}
 	}
@@ -123,6 +127,7 @@ function SidebarFolder({ item, pathname }: { item: any; pathname: string }) {
 									key={child.$id || child.url || Math.random()}
 									item={child}
 									pathname={pathname}
+									urlPrefix={urlPrefix}
 								/>
 							))}
 						</ul>
@@ -133,27 +138,37 @@ function SidebarFolder({ item, pathname }: { item: any; pathname: string }) {
 	);
 }
 
-function SidebarItem({ item, pathname }: { item: any; pathname: string }) {
+function SidebarItem({ item, pathname, urlPrefix }: { item: any; pathname: string; urlPrefix: string }) {
 	if (item.type === 'separator') {
 		return <li className="h-px w-full bg-border my-2" />;
 	}
 
 	if (item.type === 'page') {
-		return <SidebarLink item={item} pathname={pathname} />;
+		return <SidebarLink item={item} pathname={pathname} urlPrefix={urlPrefix} />;
 	}
 
 	if (item.type === 'folder') {
-		return <SidebarFolder item={item} pathname={pathname} />;
+		return <SidebarFolder item={item} pathname={pathname} urlPrefix={urlPrefix} />;
 	}
 
 	return null;
 }
 
-export function DocsSidebar({ tree }: DocsSidebarProps) {
-	const pathname = usePathname();
+export function DocsSidebar({ tree, urlPrefix = '', className }: DocsSidebarProps) {
+	const rawPathname = usePathname();
+	// Compare against tree-rooted URLs so active states work under the prefix.
+	const pathname =
+		urlPrefix && rawPathname.startsWith(urlPrefix)
+			? rawPathname.slice(urlPrefix.length) || '/'
+			: rawPathname;
 
 	return (
-		<aside className="sticky top-[var(--header-height,64px)] hidden h-[calc(100vh-var(--header-height,64px))] w-64 shrink-0 md:block border-r border-border">
+		<aside
+			className={cn(
+				'sticky top-[var(--header-height,64px)] hidden h-[calc(100vh-var(--header-height,64px))] w-64 shrink-0 md:block border-r border-border',
+				className
+			)}
+		>
 			<div className="no-scrollbar h-full overflow-auto py-6 px-4 lg:py-8 custom-scrollbar">
 				<nav>
 					<ul className="space-y-1">
@@ -162,6 +177,7 @@ export function DocsSidebar({ tree }: DocsSidebarProps) {
 								key={item.$id || item.url || Math.random()}
 								item={item}
 								pathname={pathname}
+								urlPrefix={urlPrefix}
 							/>
 						))}
 					</ul>
