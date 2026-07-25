@@ -1,4 +1,11 @@
 {
   "title": "Documentation",
-  "pages": ["introduction", "foundation", "components", "tools", "develop"]
+  "pages": [
+    "introduction",
+    "foundation",
+    "patterns",
+    "components",
+    "tools",
+    "develop"
+  ]
 }
