@@ -26,7 +26,13 @@ export function SiteHeader() {
 						<Image src="/marmo-icon.svg" alt="Marmo UI" width={32} height={32} className="size-8" priority />
 						<span
 							className="text-[16px] font-bold tracking-[-1px]"
-							style={{ backgroundImage: 'linear-gradient(171deg, #000 17%, #525252 60%)', backgroundClip: 'text', WebkitBackgroundClip: 'text', color: 'transparent' }}
+							style={{
+								backgroundImage:
+									'linear-gradient(171deg, var(--color-ink-dark) 17%, var(--color-ink-light) 60%)',
+								backgroundClip: 'text',
+								WebkitBackgroundClip: 'text',
+								color: 'transparent',
+							}}
 						>
 							MARMO&nbsp;UI
 						</span>
