@@ -1,0 +1,31 @@
+# Marmo license Worker. Deploy: npx wrangler@4 deploy (from workers/license).
+# NO SECRETS IN THIS FILE. Set them with `npx wrangler@4 secret put <NAME>`:
+#   STRIPE_SECRET_KEY        restricted key (read Checkout Sessions, Subscriptions,
+#                            Charges, Prices, Products; write Customers)
+#   STRIPE_WEBHOOK_SECRET    whsec_... of the /v1/webhook endpoint
+#   ED25519_PRIVATE_KEY_K1   PKCS#8 PEM (openssl genpkey -algorithm ed25519)
+#   RESEND_API_KEY           re_...
+#   REVOKED                  comma-separated cus_ ids (may be empty)
+#   OWNER_EMAIL              where dispute / failure notices go
+# For local `wrangler dev`, put the same names in .dev.vars (git-ignored).
+
+name = "marmo-license"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# Custom domain: api.marmoui.com is served from the existing marmoui.com zone.
+# Uncomment after the zone is on Cloudflare; wrangler creates the DNS record
+# and certificate on the next deploy. Then disable workers_dev above.
+# routes = [
+#   { pattern = "api.marmoui.com", custom_domain = true }
+# ]
+
+[vars]
+MAIL_FROM = "Marmo <license@marmoui.com>"
+SIGNING_KID = "k1"
+# ACTION_REF = "<owner>/marmo-drift-action@v1"   # Action shown in the license email
+# PUBLIC_KEYS = '{"k1":"dWU0Ir9ruXheog-BqlV3dRIxYrUvd0AS6Vtw3xJW2og"}'  # only to add/rotate kids
+
+[observability]
+enabled = true

@@ -9,6 +9,7 @@ import { Drawer, DrawerContent, DrawerClose, DrawerTrigger } from '@marmoui/ui';
 const navLinks = [
 	{ label: 'Components', href: siteConfig.componentsUrl },
 	{ label: 'Docs', href: siteConfig.docsUrl },
+	{ label: 'Drift', href: '/drift' },
 	{ label: 'Services', href: '/services' },
 	{ label: 'Pricing', href: siteConfig.pricingUrl },
 	{ label: 'Updates', href: siteConfig.updatesUrl },

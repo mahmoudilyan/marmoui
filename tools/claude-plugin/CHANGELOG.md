@@ -5,6 +5,7 @@ All notable changes to plugins in this marketplace are tracked here. The marketp
 ## marmo-ui
 
 ### Unreleased (git-SHA)
+- Drift Gate hook: a `PostToolUse` hook (`Edit|Write|MultiEdit`) runs `npx -y marmoui@latest drift --hook` on the file Claude just edited. New hard-coded colors, off-scale values or raw controls are returned to Claude (exit 2) so it fixes them before finishing; clean files stay silent. Uses the project's `marmo.drift.json` and, with a Pro license, its baseline and custom rules. If you also ran `npx marmoui hook install` in a project, remove one of the two (`npx marmoui hook uninstall`) so the scan does not run twice.
 - MCP server is now local: the plugin starts `npx -y marmoui@latest mcp` over stdio. The hosted HTTP server is shut down. Removed the `marmo_mcp_token` and `mcp_url` user config; no account or token is needed.
 - Composition patterns are not part of the local server; the skill and commands no longer call `get_pattern`.
 - `/marmo-ui:design-md` now builds the file locally from `get_design_guidelines` + `list_components` and the project's own tokens.

@@ -2,5 +2,5 @@
   "title": "Tools",
   "description": "Design and development tooling",
   "defaultOpen": true,
-  "pages": ["index", "claude-plugin", "design-md"]
+  "pages": ["index", "claude-plugin", "design-md", "drift"]
 }

@@ -7,6 +7,13 @@ name: Docs Site Deploy
 # Repository variables: NEXT_PUBLIC_SANITY_PROJECT_ID, NEXT_PUBLIC_SANITY_DATASET,
 #                       NEXT_PUBLIC_SANITY_API_VERSION (optional),
 #                       CLOUDFLARE_PAGES_PROJECT (Pages project name; defaults to "marmoui")
+# Optional variables (Drift Gate checkout; printed by
+# workers/license/scripts/stripe-setup.mjs):
+#                       NEXT_PUBLIC_CHECKOUT_PRO_MONTHLY, NEXT_PUBLIC_CHECKOUT_PRO_ANNUAL,
+#                       NEXT_PUBLIC_CHECKOUT_TEAM_MONTHLY, NEXT_PUBLIC_CHECKOUT_TEAM_ANNUAL,
+#                       NEXT_PUBLIC_CHECKOUT_LIFETIME, NEXT_PUBLIC_STRIPE_PORTAL_URL
+#   They are public Payment Link / portal login URLs (variables, not secrets).
+#   Unset ones build as "" and the pricing buttons fall back to a mailto link.
 #
 # Blog and /updates come from Sanity at build time, so a Sanity publish only
 # shows up after a new run: trigger one with `repository_dispatch` (type
@@ -78,6 +85,13 @@ jobs:
 
       - name: Build static site
         working-directory: apps/design-system-docs
+        env:
+          NEXT_PUBLIC_CHECKOUT_PRO_MONTHLY: ${{ vars.NEXT_PUBLIC_CHECKOUT_PRO_MONTHLY }}
+          NEXT_PUBLIC_CHECKOUT_PRO_ANNUAL: ${{ vars.NEXT_PUBLIC_CHECKOUT_PRO_ANNUAL }}
+          NEXT_PUBLIC_CHECKOUT_TEAM_MONTHLY: ${{ vars.NEXT_PUBLIC_CHECKOUT_TEAM_MONTHLY }}
+          NEXT_PUBLIC_CHECKOUT_TEAM_ANNUAL: ${{ vars.NEXT_PUBLIC_CHECKOUT_TEAM_ANNUAL }}
+          NEXT_PUBLIC_CHECKOUT_LIFETIME: ${{ vars.NEXT_PUBLIC_CHECKOUT_LIFETIME }}
+          NEXT_PUBLIC_STRIPE_PORTAL_URL: ${{ vars.NEXT_PUBLIC_STRIPE_PORTAL_URL }}
         run: pnpm --filter @marmoui/ui build && pnpm generate:props && pnpm exec fumadocs-mdx && pnpm exec next build
 
       - name: Guard — no private patterns in the output

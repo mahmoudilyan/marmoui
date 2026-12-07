@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+
+@theme {
+	--color-*: initial;
+	--color-primary: #4f46e5;
+	--color-danger: #dc2626;
+	--color-success: #16a34a;
+	--color-surface: #ffffff;
+	--color-ink: #111827;
+	--color-ink-muted: #6b7280;
+	--color-border: #e5e7eb;
+	--radius-md: 6px;
+	--font-sans: 'Inter', sans-serif;
+}
+
+:root {
+	--brand-glow: #a5b4fc;
+}
+
+.card {
+	color: #fff;
+	background: var(--color-surface);
+	--card-accent: #ff00aa;
+}

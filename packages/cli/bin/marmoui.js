@@ -5,6 +5,9 @@
  *   npx marmoui init            configure every detected client in this project
  *   npx marmoui init --global   also write user-level configs (~/.codeium, …)
  *   npx marmoui mcp             run the bundled Marmo UI MCP server on stdio
+ *   npx marmoui drift [paths]   scan for design drift, write DRIFT.md (src/drift)
+ *   npx marmoui license …       activate / inspect a Marmo Pro key (src/license.js)
+ *   npx marmoui hook install    add the Claude Code drift hook (src/hook.js)
  *
  * Zero dependencies. `init` writes/merges the marmo-ui MCP server entry into
  * each client's config file and never touches anything else in those files.
@@ -156,10 +159,60 @@ function init() {
 	console.log(`\n  ${bold('Claude Code users')} ${dim('— the plugin adds skills + /marmo-ui:* commands on top:')}`);
 	console.log(dim('    /plugin marketplace add mahmoudilyan/marmoui'));
 	console.log(dim('    /plugin install marmo-ui@marmoui-plugins'));
-	console.log(`\n${bold('Next')}: restart your agent, then try`);
-	console.log(dim('  "Build a billing dashboard with Marmo UI."'));
+	const hookInstalled = initDriftGate();
+	for (const line of nextSteps({ hookInstalled })) console.log(line);
 	console.log('');
 }
+
+/**
+ * The "Next" block printed at the end of `init`: restart the agent, then the
+ * Drift Gate commands. Plain lines, no prompts. The hook line is left out
+ * when `--drift-hook` just installed it.
+ */
+function nextSteps({ hookInstalled = false } = {}) {
+	const lines = [
+		`\n${bold('Next')}:`,
+		`  1. Restart your agent, then try ${dim('"Build a billing dashboard with Marmo UI."')}`,
+		`  2. ${bold('npx marmoui drift')}          ${dim('score design drift now, writes DRIFT.md for your agent')}`,
+	];
+	if (!hookInstalled) lines.push(`  3. ${bold('npx marmoui hook install')}   ${dim('check every file Claude Code edits for drift')}`);
+	return lines;
+}
+
+/**
+ * Drift Gate part of `init`: offer the Claude Code hook and the GitHub Action.
+ * Non-interactive: the hook is installed only with --drift-hook (it edits
+ * .claude/settings.json); otherwise the commands are printed (see nextSteps).
+ * Returns true when the hook was installed.
+ */
+function initDriftGate() {
+	console.log(`\n  ${bold('Drift Gate')} ${dim('— catch hard-coded colors, off-scale values and raw controls:')}`);
+	let installed = false;
+	if (flags.has('--drift-hook')) {
+		const code = require('../src/hook.js').runHookCommand(['install', ...(flags.has('--global') ? ['--global'] : [])]);
+		if (code !== 0) console.log(`  ${bold('!')} could not install the drift hook (see above)`);
+		else installed = true;
+	} else {
+		console.log(dim('    Claude Code hook: rerun init with --drift-hook, or run npx marmoui hook install'));
+		console.log(dim('    (the Claude Code plugin includes it)'));
+	}
+	console.log(dim('    GitHub Action (.github/workflows/drift.yml):'));
+	for (const line of ACTION_SNIPPET.split('\n')) console.log(dim(`      ${line}`));
+	return installed;
+}
+
+/** Minimal workflow step list for the Drift Gate Action. */
+const ACTION_SNIPPET = [
+	'on: pull_request',
+	'jobs:',
+	'  drift:',
+	'    runs-on: ubuntu-latest',
+	'    steps:',
+	'      - uses: actions/checkout@v5',
+	'      - uses: mahmoudilyan/marmo-drift-action@v1',
+	'        with:',
+	'          fail-on: error',
+].join('\n');
 
 /**
  * Run the bundled MCP server in this process. The server owns stdin/stdout
@@ -186,8 +239,22 @@ Usage:
                                 client configs (Claude Code, Cursor, VS Code,
                                 Gemini CLI)
   npx marmoui init --global     also write user-level configs (Windsurf)
+  npx marmoui init --drift-hook also install the Drift Gate Claude Code hook
+                                (init always prints the hook and Action setup)
   npx marmoui mcp               run the Marmo UI MCP server on stdio
                                 (this is what the configs written by init run)
+  npx marmoui drift [paths]     scan for design drift (hard-coded colors,
+                                arbitrary values, raw controls), print a score
+                                and write DRIFT.md. Offline, no account.
+                                See: npx marmoui drift --help
+  npx marmoui hook install      add a Claude Code PostToolUse hook that checks
+                                every file the agent edits for drift
+                                (--global: ~/.claude/settings.json;
+                                uninstall / status also available)
+  npx marmoui license activate <key>
+                                store a Marmo Pro / Team key (baseline ratchet,
+                                your own rules, PR comment). Also: status,
+                                refresh, deactivate. See: npx marmoui license
 
 The MCP server is bundled with this package and runs locally: no account,
 no token. The server makes no network requests; npx contacts the npm
@@ -197,7 +264,24 @@ Docs: https://www.marmoui.com/docs/introduction/install-agent
 `);
 }
 
-if (command === 'mcp') mcp();
+if (command === 'drift') {
+	// Everything after "drift" belongs to the drift command (its own --help too).
+	require('../src/drift/cli.js').main(args.slice(args.indexOf('drift') + 1));
+} else if (command === 'license') {
+	require('../src/license.js')
+		.runLicenseCommand(args.slice(args.indexOf('license') + 1))
+		.then(
+			code => {
+				process.exitCode = code;
+			},
+			error => {
+				console.error(`marmoui license: ${error && error.message ? error.message : error}`);
+				process.exitCode = 1;
+			},
+		);
+} else if (command === 'hook') {
+	process.exitCode = require('../src/hook.js').runHookCommand(args.slice(args.indexOf('hook') + 1));
+} else if (command === 'mcp') mcp();
 else if (command === 'init' || command === 'add') init();
 else if (command === 'help' || flags.has('--help')) help();
 else {

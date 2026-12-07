@@ -4,6 +4,7 @@
 //   1. Private content (content/patterns) must not have shipped in any form.
 //   2. The pages the site promises must exist.
 //   3. Routes that needed a server must be gone.
+//   4. /claim must not load analytics or ad pixels.
 //
 // Exits non-zero on any failure. Run from apps/design-system-docs:
 //   node scripts/verify-static-export.mjs
@@ -83,6 +84,10 @@ for (const f of files) {
 const required = [
 	'index.html',
 	'pricing.html',
+	'drift.html',
+	'claim.html',
+	'manage.html',
+	'docs/tools/drift.html',
 	'services.html',
 	'components.html',
 	'connect.html',
@@ -115,6 +120,23 @@ if (process.env.ALLOW_EMPTY_CMS !== '1') {
 // 3. Server-only routes must be gone -------------------------------------------
 for (const p of ['signin.html', 'account.html', 'unlock.html', 'welcome.html', 't', 'api', 'oauth', 'auth']) {
 	if (exists(p)) fail(`dead route shipped: out/${p}`);
+}
+
+// 4. No analytics or ad pixels on /claim ----------------------------------------
+// The page handles a Stripe session id (a bearer credential) and shows the
+// license key; third-party scripts that read location.href must not load.
+// next/script emits beforeInteractive scripts as `self.__next_s` pushes and
+// afterInteractive ones from the client, so the check looks for executable
+// markers (the inert RSC payload may still mention the URLs). drift.html is
+// the positive control: it must carry the analytics bootstrap.
+const THIRD_PARTY = /<script[^>]+src="[^"]*(?:googletagmanager\.com|connect\.facebook\.net|redditstatic\.com|lmsqueezy\.com)/;
+if (exists('claim.html')) {
+	const claim = read('claim.html');
+	if (claim.includes('__next_s')) fail('out/claim.html runs a beforeInteractive analytics script (__next_s)');
+	if (THIRD_PARTY.test(claim)) fail('out/claim.html has a third-party <script src>');
+	if (exists('drift.html') && !read('drift.html').includes('__next_s')) {
+		fail('out/drift.html has no analytics bootstrap: the /claim check above proves nothing');
+	}
 }
 
 if (failures.length > 0) {

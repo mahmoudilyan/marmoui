@@ -9,7 +9,9 @@ export const dynamic = 'force-static';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const marketingPages: MetadataRoute.Sitemap = [
 		{ url: `${SITE_URL}/`, changeFrequency: 'weekly', priority: 1 },
+		{ url: `${SITE_URL}/drift`, changeFrequency: 'weekly', priority: 0.9 },
 		{ url: `${SITE_URL}/pricing`, changeFrequency: 'monthly', priority: 0.9 },
+		// /claim and /manage are noindex and deliberately not listed.
 		{ url: `${SITE_URL}/services`, changeFrequency: 'monthly', priority: 0.9 },
 		{ url: `${SITE_URL}/components`, changeFrequency: 'weekly', priority: 0.8 },
 		{ url: `${SITE_URL}/connect`, changeFrequency: 'monthly', priority: 0.6 },

@@ -1,0 +1,5 @@
+{
+	"name": "tw4-theme",
+	"private": true,
+	"description": "Fixture: Tailwind v4 @theme tokens (marmoui drift tests)."
+}

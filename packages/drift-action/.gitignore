@@ -1,0 +1,2 @@
+# The root .gitignore ignores packages/**/dist; the action ships its built dist/.
+!/dist/

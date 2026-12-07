@@ -1,0 +1,438 @@
+---
+title: Drift Gate
+seoTitle: Drift Gate — lint your design system in CI, pre-merge and inside Claude Code
+description: Marmo Drift Gate scans any React/Tailwind repo for design drift (hardcoded colors, off-scale spacing, raw elements), writes a DRIFT.md your agent can fix, and blocks new drift in CI and in a Claude Code hook. CLI flags, config, rules, GitHub Action and license setup.
+category: Tools
+status: beta
+keywords:
+  - drift
+  - design drift
+  - drift gate
+  - design system linter
+  - hardcoded colors
+  - tailwind
+  - github action
+  - sarif
+  - claude code hook
+  - ci
+  - license
+lastUpdated: 2026-12-07
+---
+
+# Drift Gate
+
+**Drift Gate** checks what your AI agent actually wrote against your design system. It finds hardcoded colors, off-scale spacing, arbitrary type sizes and raw elements in any React/Tailwind repo, scores the repo from 0 to 100, writes a `DRIFT.md` fix list your agent can work through, and blocks new drift in CI and inside Claude Code.
+
+- **Deterministic.** Every rule is a pattern. No LLM, no credits, the same code always gives the same result.
+- **Local.** It runs in the CLI, in your own CI runner and in the agent hook. No code is uploaded. In free mode it makes no network calls.
+- **Free to block.** Scanning, the score, `DRIFT.md`, JSON, SARIF and `--fail-on` with the built-in rules are free and MIT. [Pro](/pricing) adds your own component map, custom rules, value allow-lists and a baseline ratchet so the gate works on a repo that already has drift, plus unused-ignore reporting and a drift history file from the Action.
+
+---
+
+## Install
+
+Nothing to install up front. Drift Gate ships in the `marmoui` CLI and needs Node.js 18 or newer.
+
+```bash
+npx marmoui drift
+```
+
+Run it at the repo root. The first run prints the token sources it found, a findings table and the drift score, and writes `DRIFT.md`.
+
+To pin a version in a project, add it as a dev dependency:
+
+```bash
+npm install --save-dev marmoui
+npx marmoui drift
+```
+
+---
+
+## CLI
+
+```bash
+npx marmoui drift [paths...] [flags]
+```
+
+`paths` are files or directories, relative to the current directory. Without paths, the scanner uses `include` from [`marmo.drift.json`](#config-marmodriftjson), or the defaults: every `src/`, `app/`, `components/`, `lib/` and `pages/` folder (`.tsx`, `.jsx`, `.ts`, `.js`, `.css`, `.scss`). It always skips `node_modules`, `.next` and other tool folders, tests, stories, `.d.ts` files and tool configs such as `tailwind.config.ts`. Output folders (`dist`, `build`, `out`, `coverage`) are skipped at the root and next to a `package.json`, so a route such as `app/build/page.tsx` is still scanned. It respects `.gitignore`, including the ones above the current directory up to the git root, and never follows symlinks. Paths outside the current directory are scanned from their own project root (the nearest folder with `.git` or `package.json`) unless you pass `--root`.
+
+### Flags
+
+| Flag | Plan | What it does |
+|---|---|---|
+| `--json` | Free | Print the full scan result as JSON on stdout (findings, `byRule`, `byFile`, `tokens`, `score` and `scoreFormula`). |
+| `--sarif <file>` | Free | Write a SARIF 2.1.0 file for GitHub code scanning or any SARIF viewer. Each rule links to its section on this page. |
+| `--md <file>` | Free | Write the agent fix list to a custom path. Default: `DRIFT.md`. |
+| `--no-md` | Free | Do not write `DRIFT.md`. |
+| `--fail-on <error\|warn>` | Free | Exit with code `2` if any finding is at that severity or above. `error` fails on errors only; `warn` fails on warnings and errors. Without it, the exit code is `0` whenever the scan completes. |
+| `--files <list>` | Free | Scan only these files (comma-separated, repo-relative). Used by the Action for changed files and by the hook for files the agent just edited. |
+| `--max-findings <n>` | Free | Findings listed in the terminal table (default 15, `0` for none). The score, JSON and `DRIFT.md` still count everything. |
+| `--quiet` | Free | No table output. |
+| `--root <dir>` | Free | Project root. Default: the current directory. |
+| `--no-color` | Free | Disable ANSI colors. |
+| `--baseline <file>` | Pro | Compare against a saved baseline and report (and fail on) **new** drift only. Default file: `.marmo/drift-baseline.json`. |
+| `--update-baseline` | Pro | Write the current findings to the baseline file. Commit it. |
+| `--report-unused-ignores` | Pro | Report [ignore comments](#ignore-comments) that suppressed nothing as [`meta/unused-ignore`](#meta-unused-ignore) warnings. Same as `"reportUnusedIgnores": true` in `marmo.drift.json`; `--report-unused-ignores=false` turns the config key off for one run. |
+
+Exit codes: `0` scan finished (and `--fail-on` threshold not reached), `2` findings at or above `--fail-on`, `1` usage or runtime error.
+
+### Examples
+
+```bash
+# Scan two packages in a monorepo and fail on errors
+npx marmoui drift apps/web packages/ui --fail-on error
+
+# Machine-readable output for your own tooling
+npx marmoui drift --json > drift.json
+
+# SARIF for GitHub code scanning
+npx marmoui drift --sarif drift.sarif
+
+# Pro: adopt the gate on an existing repo, then fail only on new drift
+npx marmoui drift --update-baseline
+npx marmoui drift --baseline .marmo/drift-baseline.json --fail-on warn
+
+# Pro: find ignore comments that no longer hide anything
+npx marmoui drift --report-unused-ignores
+```
+
+### DRIFT.md
+
+`DRIFT.md` is written for an agent to read. Findings are grouped by file with line numbers, the matched value, a suggestion when one exists, and a link to the rule below. Ask your agent: "Fix everything in DRIFT.md, then run `npx marmoui drift` again."
+
+---
+
+## Config: marmo.drift.json
+
+Optional. Put it at the repo root. Every key is optional.
+
+```json
+{
+  "rules": {
+    "color/hex": "error",
+    "z/arbitrary": "off",
+    "color/white-black": "warn"
+  },
+  "include": ["apps/*/src/**", "packages/ui/src/**"],
+  "ignore": ["**/components/ui/**", "**/*.generated.tsx"]
+}
+```
+
+### Free keys
+
+| Key | Type | What it does |
+|---|---|---|
+| `rules` | object | Map a rule id to `"off"`, `"error"`, `"warn"` or `"info"` to turn it off or change its severity. |
+| `include` | string[] | Globs to scan when no paths are passed. |
+| `ignore` | string[] | Globs to skip, on top of the built-in skips. |
+
+### Pro keys
+
+These keys need a Pro or Team license. Without one they are ignored and the CLI says so.
+
+| Key | Type | What it does |
+|---|---|---|
+| `componentMap` | object | Map a raw element to your component: `{ "button": "@acme/ui#Button" }`. Raw uses of that element are flagged with your component as the suggestion. |
+| `customRules` | array | Extra regex rules: `{ "id", "pattern", "flags"?, "message", "severity", "files"? }`. `pattern` is a JavaScript regex source; `files` is an optional glob. |
+| `allow` | object | Value allow-lists per category, e.g. `{ "colors": ["#ff4f00"], "spacing": ["13px"] }`. Allowed values are never reported. |
+| `extends` | string | Path to a shared local config file to merge first. Shared configs across repos are a Team feature. |
+| `reportUnusedIgnores` | boolean | `true` reports ignore comments that suppressed nothing, like `--report-unused-ignores`. |
+
+```json
+{
+  "componentMap": {
+    "button": "@acme/ui#Button",
+    "input": "@acme/ui#Input"
+  },
+  "customRules": [
+    {
+      "id": "acme/no-legacy-card",
+      "pattern": "<LegacyCard\\b",
+      "message": "Use <Card> from @acme/ui",
+      "severity": "warn",
+      "files": "src/**/*.tsx"
+    }
+  ],
+  "allow": { "colors": ["#ff4f00"], "spacing": ["13px"] },
+  "reportUnusedIgnores": true,
+  "extends": "../shared/marmo.drift.json"
+}
+```
+
+### Ignore comments
+
+Any comment syntax works (`//`, `/* */`, `{/* */}`). The directive must be inside a comment: the same words in a string (help text, a docs page) are ignored.
+
+- `marmo-drift-ignore-next-line` skips findings on the next line. Add rule ids right after it to skip only those rules: `marmo-drift-ignore-next-line color/hex`. The list ends at the first word that is not a rule id, so put a reason after `--`.
+- `marmo-drift-ignore-file` in a comment anywhere in a file skips the whole file.
+
+```tsx
+// marmo-drift-ignore-next-line -- brand color from the partner's guidelines
+const partnerBlue = '#0050ff';
+```
+
+#### Unused ignore comments (Pro)
+
+Ignore comments go stale: the code under them gets fixed, but the comment stays and silently hides the next drift that lands on that line. With `--report-unused-ignores` (or `"reportUnusedIgnores": true`) and a Pro license, every directive that suppressed nothing in this run is reported as a [`meta/unused-ignore`](#meta-unused-ignore) warning at the comment's line:
+
+- `marmo-drift-ignore-next-line` when nothing on the next line was suppressed;
+- `marmo-drift-ignore-next-line color/hex spacing/arbitrary-px` when one of the listed rule ids matched nothing (the message names it), even if the others were used;
+- `marmo-drift-ignore-file` when the file has no findings at all.
+
+A comment for a rule you turned `"off"` counts as unused. Unused-ignore findings count as warnings in the score and in `--fail-on warn`; change their severity or turn them off with `"meta/unused-ignore"` under `rules`. Without a license the flag and the key print the Pro notice and nothing else changes.
+
+### Tokens
+
+Drift Gate reads your tokens as text and never executes your config:
+
+- **Tailwind v3:** `theme.extend.colors` and `theme.extend.spacing` in `tailwind.config.{js,ts}`.
+- **Tailwind v4:** `@theme { --color-* }` blocks in your CSS.
+- **CSS variables:** `:root { --* }` custom properties.
+
+In a monorepo each package is checked against its own tokens: files are grouped by their nearest `package.json`, and each group uses that package's `tailwind.config.*` and stylesheets (plus anything at the root). When tokens are found, palette literals such as `bg-blue-500` get a suggestion pointing at the nearest token (`bg-primary`). When none are found, the scan runs in generic mode and says so in the report. `--json` lists what it found under `tokens`.
+
+---
+
+## Rules reference
+
+Each rule has a stable id. Change its severity or turn it off with `rules` in [`marmo.drift.json`](#config-marmodriftjson). The anchors on this page are the rule id with `/` replaced by `-` (for example `#color-hex`); SARIF `helpUri` values and `DRIFT.md` links point to them.
+
+| Rule | Default | Catches |
+|---|---|---|
+| [`color/hex`](#color-hex) | error | `#6d28d9` |
+| [`color/fn`](#color-fn) | warn | `rgb(…)`, `hsl(…)`, `oklch(…)` |
+| [`color/tw-palette`](#color-tw-palette) | warn | `bg-blue-500` |
+| [`color/white-black`](#color-white-black) | info | `bg-white`, `text-black` |
+| [`spacing/arbitrary-px`](#spacing-arbitrary-px) | warn | `p-[13px]` |
+| [`type/arbitrary-size`](#type-arbitrary-size) | warn | `text-[15px]` |
+| [`radius/arbitrary`](#radius-arbitrary) | warn | `rounded-[10px]` |
+| [`shadow/arbitrary`](#shadow-arbitrary) | warn | `shadow-[0_2px_8px_…]` |
+| [`z/arbitrary`](#z-arbitrary) | warn | `z-[999]` |
+| [`motion/duration-literal`](#motion-duration-literal) | warn | `duration-[250ms]`, `transition: opacity 200ms` |
+| [`css/font-size-px`](#css-font-size-px) | warn | `font-size: 15px` |
+| [`css/radius-px`](#css-radius-px) | warn | `border-radius: 10px` |
+| [`css/box-shadow-literal`](#css-box-shadow-literal) | warn | `box-shadow: 0 1px 2px …` |
+| [`element/raw-control`](#element-raw-control) | warn | `<button>` when you have a `Button` |
+| [`meta/unused-ignore`](#meta-unused-ignore) | warn | an ignore comment that suppressed nothing (Pro, only with `--report-unused-ignores`) |
+
+### color-hex
+
+**`color/hex`** — a hex color literal (`#fff`, `#6d28d9`, `#6d28d9cc`) in code or CSS. Hardcoded colors bypass your tokens and break dark mode and theming. **Fix:** use a color token or utility (`text-primary`, `var(--color-primary)`). Token files (`tokens.ts`, `theme/index.ts`, `colors.css`), icon and logo files (`icons/…`, `logo.tsx`, `GithubIcon.tsx`) and custom properties in `:root`, `@theme` or `.dark` are not flagged. A custom property set in another selector (`.widget { --accent: #f00 }`), HTML email strings (`style="color: #374151"`) and server email or API modules (`app/api/**`, `route.ts`, `emails/**`, `*email*.ts`) are reported as `info`, which does not affect the score. Generated images (Next.js `opengraph-image`, `twitter-image`, `icon` and `apple-icon` files under `app/`, and any module that renders `ImageResponse` from `next/og` or `@vercel/og`) are drawn by Satori without your CSS, so every finding there is `info`; change that with `rules` or `ignore` in `marmo.drift.json`.
+
+### color-fn
+
+**`color/fn`** — a color function literal: `rgb()`, `rgba()`, `hsl()`, `hsla()`, `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()`, `color()`. **Fix:** move the value into a token and reference the token.
+
+### color-tw-palette
+
+**`color/tw-palette`** — a Tailwind default palette class (`bg-blue-500`, `text-slate-700`, `border-red-200`) for color utilities (`bg`, `text`, `border`, `ring`, `fill`, `stroke`, `outline`, `divide`, gradients and others). When your project defines semantic color tokens, the finding suggests the nearest one. **Fix:** use the semantic token class (`bg-primary`, `text-ink`).
+
+### color-white-black
+
+**`color/white-black`** — `bg-white`, `text-black` and similar on `bg`, `text`, `border`, `ring`, `fill` and `stroke`. These do not flip in dark mode. **Fix:** use a surface or ink token (`bg-panel`, `text-ink-dark`).
+
+### spacing-arbitrary-px
+
+**`spacing/arbitrary-px`** — an arbitrary pixel value on a spacing or size utility: margin, padding, `gap`, `space-x/y`, width, height, min/max sizes and inset (`p-[13px]`, `gap-[18px]`, `w-[312px]`). **Fix:** use the spacing scale, or add the value to your tokens if it is real.
+
+### type-arbitrary-size
+
+**`type/arbitrary-size`** — an arbitrary font size such as `text-[15px]` or `text-[0.95rem]`. **Fix:** use a type-scale class from your design system.
+
+### radius-arbitrary
+
+**`radius/arbitrary`** — an arbitrary border radius such as `rounded-[10px]`, and radius steps your system does not publish. **Fix:** use a radius token.
+
+### shadow-arbitrary
+
+**`shadow/arbitrary`** — an arbitrary shadow utility such as `shadow-[0_2px_8px_…]`. **Fix:** use an elevation token or your project's shadow utilities.
+
+### z-arbitrary
+
+**`z/arbitrary`** — an arbitrary z-index such as `z-[999]`. Stacking order belongs in a small, named scale. **Fix:** use a z-index token or the standard scale.
+
+### motion-duration-literal
+
+**`motion/duration-literal`** — an arbitrary `duration-[…]` or `delay-[…]` class, or a `ms`/`s` literal in a CSS `transition` or `animation` declaration. **Fix:** use the duration scale (`duration-150`) or a motion token (`var(--duration-fast)`) so timing stays consistent.
+
+### css-font-size-px
+
+**`css/font-size-px`** — `font-size: <n>px` in a CSS file. **Fix:** use a type token (`var(--font-size-body)`).
+
+### css-radius-px
+
+**`css/radius-px`** — `border-radius: <n>px` in a CSS file. **Fix:** use a radius token.
+
+### css-box-shadow-literal
+
+**`css/box-shadow-literal`** — a `box-shadow` with literal values instead of `none` or a `var(--…)`. **Fix:** use a shadow token.
+
+### element-raw-control
+
+**`element/raw-control`** — a raw `<button>`, `<input>`, `<select>`, `<textarea>` or `<dialog>` in JSX when your repo has its own component for it. Enabled automatically when the scanner sees a component library: a `Button` export in `components/ui/`, imports from `@/components/ui/button`, `@marmoui/ui` or `@chakra-ui/react`. With Pro, `componentMap` sets the mapping explicitly. A raw element styled with the matching cva helper (`<button className={cn(buttonVariants())}>`, the shadcn/ui idiom) is not flagged. **Fix:** use your component (`<Button>`), which already carries focus, disabled and loading states.
+
+### meta-unused-ignore
+
+**`meta/unused-ignore`** — a `marmo-drift-ignore-next-line` or `marmo-drift-ignore-file` comment that suppressed nothing, or rule ids in a next-line comment that matched nothing. Reported only with `--report-unused-ignores` or `"reportUnusedIgnores": true` and a Pro license (see [Unused ignore comments](#unused-ignore-comments-pro)). **Fix:** delete the comment, or the rule ids that matched nothing.
+
+Rule ideas come from Marmo's own token-literal guard in `@marmoui/ui`; the rules are written from scratch for Drift Gate.
+
+---
+
+## GitHub Action
+
+```yaml
+# .github/workflows/drift.yml
+name: Drift Gate
+on: pull_request
+
+permissions:
+  contents: read
+  pull-requests: write # only needed for the sticky PR comment (Pro)
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: mahmoudilyan/marmo-drift-action@v1
+        with:
+          fail-on: error
+          license-key: ${{ secrets.MARMO_LICENSE }} # optional, enables Pro
+```
+
+The Action scans the files changed in the pull request, adds annotations to the diff (up to 50), and writes a job summary with the score. Without a license key it runs every free feature, including blocking with `fail-on`.
+
+### Inputs
+
+| Input | Default | What it does |
+|---|---|---|
+| `license-key` | empty | Your Marmo license key, from a secret. Enables Pro: baseline, component map, custom rules and the PR comment. |
+| `fail-on` | `error` | `error`, `warn`, or `none` to never fail. |
+| `baseline` | `.marmo/drift-baseline.json` | Committed baseline file (Pro). Used only with a valid license and when the file exists; then only new drift fails. Set to `none` to disable. |
+| `max-files` | `500` | Upper limit on changed files to scan, to keep large PRs fast. |
+| `sarif` | empty | Path to write a SARIF file. Upload it with `github/codeql-action/upload-sarif`. Code scanning upload is free on public repos; private repos need GitHub Code Security. |
+| `comment` | `true` | Post or update one sticky PR comment with the score delta and new findings (Pro, needs `pull-requests: write`). The delta compares the changed files with the same files on the PR's base commit. |
+| `paths` | empty | Limit the scan to these paths (newline or comma separated). Useful in monorepos. |
+| `changed-only` | `true` | On `pull_request` events, scan only the files the PR adds or changes. Other events scan the repository. |
+| `github-token` | `${{ github.token }}` | Token for the GitHub API: the PR files fallback and the PR comment. |
+| `report-unused-ignores` | `false` | Report ignore comments that suppressed nothing as `meta/unused-ignore` warnings (Pro). `"reportUnusedIgnores": true` in `marmo.drift.json` does the same. |
+| `history-file` | empty | Where to write the drift history JSON (Pro). Empty writes `$RUNNER_TEMP/marmo-drift-history.json`; a relative path is resolved against the repository; `none` turns it off. |
+
+Outputs: `score`, `findings`, `new-findings`, `sarif-file`, and `history-file` (absolute path of the history JSON, empty in free mode).
+
+### Drift history (Pro)
+
+With a license key, every run writes one history entry: the commit, the score and the finding counts. The Action never commits it to your repository. Upload it as a workflow artifact and keep it as long as your artifact retention allows:
+
+```yaml
+      - uses: mahmoudilyan/marmo-drift-action@v1
+        id: drift
+        with:
+          license-key: ${{ secrets.MARMO_LICENSE }}
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.drift.outputs.history-file != ''
+        with:
+          name: marmo-drift-history-${{ github.run_id }}
+          path: ${{ steps.drift.outputs.history-file }}
+          retention-days: 90
+```
+
+`if: always()` keeps the entry when the gate fails the step. The file looks like this:
+
+```json
+{
+  "version": 1,
+  "entries": [
+    {
+      "sha": "4f2c9e1…",
+      "ref": "refs/heads/feature/billing",
+      "pr": 42,
+      "event": "pull_request",
+      "date": "2026-12-07T10:14:03.000Z",
+      "score": 91,
+      "scope": "3 changed file(s) in PR #42",
+      "filesScanned": 3,
+      "counts": { "error": 1, "warn": 2, "info": 0, "total": 3, "baselined": 1 },
+      "newFindings": 2,
+      "byRule": { "color/hex": 1, "spacing/arbitrary-px": 2 },
+      "runId": "1234567890"
+    }
+  ]
+}
+```
+
+`sha` is the PR head commit (or the pushed commit), `date` is that commit's date, and `newFindings` excludes baselined findings. On pull requests the score covers the changed files only; for a repository-wide trend, also run the Action on `push` to your default branch (or on a `schedule`) with `changed-only: false`. If the file already exists when the Action runs (for example, you downloaded the previous artifact to the same path), the new entry is appended, and a re-run of the same commit replaces its entry.
+
+### Permissions and forks
+
+- `contents: read` is enough for annotations and the job summary.
+- `pull-requests: write` is needed only for the sticky PR comment.
+- **Pull requests from forks get no secrets**, so they always run in free mode: built-in rules, no baseline. If you rely on a baseline, keep `fail-on` for fork PRs at a level your legacy drift passes.
+
+The footer of the job summary links to pricing in free mode. The Action never commits to your branches.
+
+---
+
+## Claude Code hook
+
+```bash
+npx marmoui hook install
+```
+
+This adds a `PostToolUse` hook to your project's Claude Code settings. After the agent edits a file, the hook scans just that file with your rules and returns the findings to the agent, so it fixes them before it says it is done. With a license, the hook uses your component map, custom rules and baseline too.
+
+```bash
+npx marmoui hook uninstall
+```
+
+removes it again. Hooks for Cursor and Codex are planned.
+
+---
+
+## License activation
+
+Pro and Team are unlocked with a license key. You get it on screen after checkout and by email. Keys are verified offline with a public key built into the CLI and the Action; there is no account and no per-run check.
+
+```bash
+npx marmoui license activate MARMO-…   # store the key on this machine
+npx marmoui license status             # plan, GitHub owner, expiry
+npx marmoui license refresh            # fetch a fresh key now
+npx marmoui license deactivate         # remove the stored key
+```
+
+- The key is stored at `~/.config/marmoui/license`, and in `.marmo/license` if that file already exists. In CI, pass it through the `MARMO_LICENSE` secret instead; never commit it.
+- A key is tied to one GitHub owner (a user or an organisation). The Action compares it with the repository owner; the CLI compares it with your git remote and warns if it cannot tell.
+- Subscription keys are valid until the end of the paid period plus 14 days. When fewer than 10 days are left and the network is available, the CLI and the Action ask `api.marmoui.com` for a fresh key, sending only the key. If the Action prints "renewed key available", update your secret.
+- When a key expires, everything keeps running in free mode: built-in rules only, no baseline and no custom rules. A gate that relied on the baseline can start failing on legacy drift.
+
+Billing, plan changes and invoices: [Manage billing](/manage). Prices: [Pricing](/pricing).
+
+---
+
+## Drift score
+
+```text
+per1k = (3 × errors + warnings) / lines × 1000
+score = round(100 × e^(−per1k / 150))
+```
+
+- Errors weigh 3, warnings weigh 1, info findings weigh 0.
+- `lines` is the number of scanned lines, so findings are counted per 1,000 lines (`per1k`).
+- The curve is exponential: every 150 weighted findings per 1,000 lines divides the score by e, so it never drops below 0 and a few extra findings move a clean repo more than a messy one. `npx marmoui drift --json` prints the exact formula in `scoreFormula`.
+- Rules set to `"off"` and ignored lines do not count.
+
+| per1k | Score | Label |
+|---|---|---|
+| 0 | 100 | excellent |
+| 8 | 95 | excellent |
+| 16 | 90 | excellent |
+| 27 | 84 | good |
+| 43 | 75 | good |
+| 47 | 73 | drifting |
+| 104 | 50 | drifting |
+| 217 | 24 | heavy drift |
+
+Labels: 90 and above is excellent, 75–89 good, 50–74 drifting, below 50 heavy drift. A fresh AI-generated export usually lands below 50; a maintained design-system codebase lands in the 75–90 range.
+
+A score of 100 means no errors or warnings. The score is meant to be shared and compared over time, so the formula is public and does not change between patch releases.
