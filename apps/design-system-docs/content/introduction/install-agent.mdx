@@ -26,7 +26,7 @@ Marmo doesn't ship its own AI. It upgrades the agent you already use: connect it
 npx marmoui init
 ```
 
-Writes the config for every detected client — Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`), VS Code (`.vscode/mcp.json`), Gemini CLI (`.gemini/settings.json`) — merging into existing files without touching anything else. `--global` adds user-level configs (Windsurf); `--token <token>` wires a [Pro](/pricing) token. Free tier needs no account and no token.
+Writes the config for every detected client — Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`), VS Code (`.vscode/mcp.json`), Gemini CLI (`.gemini/settings.json`) — merging into existing files without touching anything else. `--global` adds user-level configs (Windsurf); No account and no token are needed.
 
 **On Claude Code, install the plugin instead** — it bundles the MCP connection *plus* the `marmo-ui` skill and `/marmo-ui:*` commands (`init`, `design-md`, `build`) that enforce the find → generate → validate workflow:
 
@@ -128,22 +128,11 @@ Prompt your agent:
 
 The agent looks up real props via the MCP, composes `@marmoui/ui` components, and validates the output before reporting done. No invented props, no template defaults.
 
-## Pro: your own style
+## Your own style
 
-Free Core MCP generates with the default Marmo look. [Pro](/pricing) adds on-brand generation — feed the MCP your [`DESIGN.md`](/tools/design-md) (brand color, type, tokens, component overrides) and every connected agent generates UI in your style. No `DESIGN.md` yet? Run `/marmo-ui:init` — it detects your existing tokens or interviews you for the basics (layout, primary color, fonts) and writes one. After purchase, generate your personal MCP token at [`/connect`](/connect) and add it as a Bearer header:
+By default agents generate with the stock Marmo look. To get your own brand, add a [`DESIGN.md`](/docs/tools/design-md) (brand color, type, tokens, component overrides) to your repo; agents working in the repo read it directly. No `DESIGN.md` yet? Run `/marmo-ui:init` — it detects your existing tokens or interviews you for the basics (layout, primary color, fonts) and writes one.
 
-```json
-{
-	"mcpServers": {
-		"marmo-ui": {
-			"url": "https://mcp.marmoui.com/mcp",
-			"headers": {
-				"Authorization": "Bearer <your-token>"
-			}
-		}
-	}
-}
-```
+Hosted, account-based brand delivery (personal tokens) is not available right now; paid offerings are being reworked. See [pricing](/pricing).
 
 ## Troubleshooting
 
@@ -153,6 +142,6 @@ Free Core MCP generates with the default Marmo look. [Pro](/pricing) adds on-bra
 
 ## Next
 
-- [Get started](/introduction/get-started) — the full picture.
-- [Roadmap](/introduction/roadmap) — what's shipping next.
+- [Get started](/docs/introduction/get-started) — the full picture.
+- [Roadmap](/docs/introduction/roadmap) — what's shipping next.
 - [Components](/components) — everything the agent can compose.

@@ -326,7 +326,7 @@ When the series list outruns the legend strip, **don't wrap to a third line** an
 - The chips inside the popover use the same swatch + label format as the inline chips. No alternative shapes.
 - The overflow popover is supplemental, not the canonical legend — its contents must also be reachable via the chart's "View as table" fallback.
 
-`BarListLegend` ships this overflow pattern out of the box; see [Chart → `BarListLegend`](/components/chart#barlistlegend-props).
+`BarListLegend` ships this overflow pattern out of the box; see [Chart → `BarListLegend`](/docs/components/chart#barlistlegend-props).
 
 ---
 
@@ -357,7 +357,7 @@ Charts have the same lifecycle as any other surface. Define each one explicitly.
 | **Empty** | `EmptyState` inside the chart frame: heading + body + first action. |
 | **Error** | `Alert` (variant: error) above the chart frame, with a Retry. Keep the frame visible so layout doesn't jump. |
 | **Partial / no data for range** | Inline text inside the frame: "No events in this range. Try a wider window." Keep axes visible if the question stays the same. |
-| **Locked / no permission** | `EmptyState` with permission copy (see [Voice & Tone — Permission denied](/foundation/voice-and-tone)). |
+| **Locked / no permission** | `EmptyState` with permission copy (see [Voice & Tone — Permission denied](/docs/foundation/voice-and-tone)). |
 
 <FigureGrid columns={4}>
 	<PreviewCard caption="Loading — `ChartSkeleton` shaped like the chart."><StateLoading /></PreviewCard>
@@ -413,7 +413,7 @@ Every chart wrapper we ship on top of Recharts must set:
 - `role="img"`, `aria-label`, "View as table" toggle.
 - `prefers-reduced-motion` respected — `isAnimationActive={false}` when the user opts out.
 
-`@marmoui/ui` ships the shared primitives: **`ChartContainer`** + **`ChartTooltip`** / **`ChartLegend`** (token-aware Recharts wrapper), **`BarList`** + **`BarListLegend`** (DOM-based ranking), **`ChartFunnel`** (generic conversion funnel), **`ChartSkeleton`**, **`ChartEmpty`**, **`ChartTable`**. See [Chart](/components/chart) for the API. Higher-level scaffolding (`ChartTile`, `KPIScorecard`) used in these docs previews is not yet shipped — tracked on the [roadmap](/introduction/roadmap).
+`@marmoui/ui` ships the shared primitives: **`ChartContainer`** + **`ChartTooltip`** / **`ChartLegend`** (token-aware Recharts wrapper), **`BarList`** + **`BarListLegend`** (DOM-based ranking), **`ChartFunnel`** (generic conversion funnel), **`ChartSkeleton`**, **`ChartEmpty`**, **`ChartTable`**. See [Chart](/docs/components/chart) for the API. Higher-level scaffolding (`ChartTile`, `KPIScorecard`) used in these docs previews is not yet shipped — tracked on the [roadmap](/docs/introduction/roadmap).
 
 ---
 
@@ -485,7 +485,7 @@ This page sticks to the chart-specific application: title is the question, ≤ 1
 
 ## Related
 
-- [Voice & Tone — Empty state, Permission denied formulas](/foundation/voice-and-tone)
-- [Colors](/foundation/colors)
-- [Typography](/foundation/typography)
+- [Voice & Tone — Empty state, Permission denied formulas](/docs/foundation/voice-and-tone)
+- [Colors](/docs/foundation/colors)
+- [Typography](/docs/foundation/typography)
 - [Patterns](/patterns)

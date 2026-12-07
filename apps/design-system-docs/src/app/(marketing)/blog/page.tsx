@@ -11,7 +11,6 @@ export const metadata: Metadata = {
 	alternates: { canonical: '/blog' },
 };
 
-export const revalidate = 300;
 
 function formatDate(iso: string) {
 	return new Date(iso).toLocaleDateString('en-US', {

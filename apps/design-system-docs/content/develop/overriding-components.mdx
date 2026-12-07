@@ -47,7 +47,7 @@ ES modules guarantee the shadowing: an explicit named export always wins over th
 3. Migrate existing imports: replace `from '@marmoui/ui'` with `from '@/ui'` across `src/` (except inside `src/ui/`).
 4. If you keep a `DESIGN.md`, declare the convention so AI agents follow it: add `uiImportPath: "@/ui"` to the frontmatter.
 
-With the [Claude Code plugin](/tools/claude-plugin), `/marmo-ui:override` does all of this for you — and then generates the override or custom component you ask for (e.g. `/marmo-ui:override DataTable` or `/marmo-ui:override new InvoiceCard`).
+With the [Claude Code plugin](/docs/tools/claude-plugin), `/marmo-ui:override` does all of this for you — and then generates the override or custom component you ask for (e.g. `/marmo-ui:override DataTable` or `/marmo-ui:override new InvoiceCard`).
 
 ## Overriding: wrap, don't fork
 

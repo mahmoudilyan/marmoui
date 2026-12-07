@@ -1,0 +1,97 @@
+name: Docs Site Deploy
+
+# Builds the docs/marketing site as a static export and deploys `out/` to
+# Cloudflare Pages.
+#
+# Repository secrets:   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+# Repository variables: NEXT_PUBLIC_SANITY_PROJECT_ID, NEXT_PUBLIC_SANITY_DATASET,
+#                       NEXT_PUBLIC_SANITY_API_VERSION (optional),
+#                       CLOUDFLARE_PAGES_PROJECT (Pages project name; defaults to "marmoui")
+#
+# Blog and /updates come from Sanity at build time, so a Sanity publish only
+# shows up after a new run: trigger one with `repository_dispatch` (type
+# `sanity-publish`, e.g. from a Sanity webhook) or run it manually.
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [sanity-publish]
+  push:
+    branches: [main]
+    paths:
+      - 'apps/design-system-docs/**'
+      - 'packages/ui/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/docs-deploy.yml'
+  # The UI release posts release notes to Sanity; rebuild afterwards.
+  workflow_run:
+    workflows: ['UI Package Release']
+    types: [completed]
+
+concurrency:
+  group: docs-deploy
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build and deploy to Cloudflare Pages
+    runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    env:
+      NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ vars.NEXT_PUBLIC_SANITY_PROJECT_ID }}
+      NEXT_PUBLIC_SANITY_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET }}
+      NEXT_PUBLIC_SANITY_API_VERSION: ${{ vars.NEXT_PUBLIC_SANITY_API_VERSION }}
+      NEXT_TELEMETRY_DISABLED: '1'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Guard — private patterns must not be in the checkout
+        run: |
+          if [ -e apps/design-system-docs/content/patterns ]; then
+            echo "::error::apps/design-system-docs/content/patterns exists in the checkout. It is private content and must never be built into the public site."
+            exit 1
+          fi
+
+      - name: Guard — Sanity project id is configured
+        run: |
+          if [ -z "$NEXT_PUBLIC_SANITY_PROJECT_ID" ]; then
+            echo "::error::Repository variable NEXT_PUBLIC_SANITY_PROJECT_ID is not set; the blog and /updates would build empty."
+            exit 1
+          fi
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build static site
+        working-directory: apps/design-system-docs
+        run: pnpm --filter @marmoui/ui build && pnpm generate:props && pnpm exec fumadocs-mdx && pnpm exec next build
+
+      - name: Guard — no private patterns in the output
+        working-directory: apps/design-system-docs
+        run: |
+          if [ -e out/docs/patterns ] || [ -e out/docs/patterns.html ] || [ -e out/markdown/patterns ]; then
+            echo "::error::out/ contains /docs/patterns. Refusing to deploy private content."
+            exit 1
+          fi
+          node scripts/verify-static-export.mjs
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/design-system-docs/out --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'marmoui' }} --branch=main

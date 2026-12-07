@@ -9,7 +9,7 @@ export function SearchWrapper({ children }: { children: React.ReactNode }) {
 	const [isLoading, setIsLoading] = useState(true);
 
 	useEffect(() => {
-		fetch('/api/search-index')
+		fetch('/search-index.json')
 			.then((res) => res.json())
 			.then((data) => {
 				setSearchIndex(data);

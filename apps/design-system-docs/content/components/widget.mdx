@@ -36,7 +36,7 @@ import {
 
 > **Filter and action sizing.** Every input and button inside `filters` and `actions` is the **small** variant: `<SelectTrigger size="sm" />`, `<DatePicker className="h-8 text-sm" />`, `<Button size="sm" />`, `<IconButton size="sm" />`, `<ButtonGroup size="sm" />`. The widget header is dense — full-size controls overflow on half-grid tiles. Filters also no longer wrap to a second row (Widget's filter row is `flex` with `min-w-0 *:shrink`), so use `w-32` / `w-44` width caps on each `SelectTrigger` instead of relying on intrinsic width.
 
-Use `Widget` when the block is a **dashboard module**: a KPI scorecard, a chart, a paginated list/table, or any reorderable dashboard cell. Use raw `Card` when the block is a **non-dashboard bounded surface** — a contact summary, a file preview, a settings detail panel. See the side-by-side contrast in [Card → Card vs Widget](/components/card#card-vs-widget).
+Use `Widget` when the block is a **dashboard module**: a KPI scorecard, a chart, a paginated list/table, or any reorderable dashboard cell. Use raw `Card` when the block is a **non-dashboard bounded surface** — a contact summary, a file preview, a settings detail panel. See the side-by-side contrast in [Card → Card vs Widget](/docs/components/card#card-vs-widget).
 
 `Widget` adds zero visual difference to `Card` until you add slots. A bare `<Widget>` is just a `Card` with the same border and shadow — so dropping it into a dashboard grid keeps every tile aligned even if some tiles have headers and others don't.
 
@@ -50,7 +50,7 @@ import { Widget } from '@marmoui/ui';
 
 The same `Widget` covers three common dashboard-tile shapes. Each variant is a different combination of the `title`, `actions`, `filters`, and `footer` slots — there is no `variant` prop to memorise.
 
-> **KPI scorecards are NOT a Widget variant.** KPI tiles use the dedicated [`KpiCard`](/components/kpi-card) component (or compose label + value + delta inside a bare `Widget`). They are not sortable or resizable, and they should not be dropped into the same grid as chart Widgets unless you intentionally mix KPI strips above the widget grid. Use Widget only for chart, list, table, or feed tiles.
+> **KPI scorecards are NOT a Widget variant.** KPI tiles use the dedicated [`KpiCard`](/docs/components/kpi-card) component (or compose label + value + delta inside a bare `Widget`). They are not sortable or resizable, and they should not be dropped into the same grid as chart Widgets unless you intentionally mix KPI strips above the widget grid. Use Widget only for chart, list, table, or feed tiles.
 
 ### 1. Widget without header
 
@@ -316,12 +316,12 @@ A list widget can be sortable (reorderable on the dashboard) and contain its own
 - **Wrapping a `Card` to add a drag handle.** Use `Widget` inside `SortableGrid` and forward `dragHandleProps` — the handle, cursor, keyboard support, and accessibility are already wired.
 - **Putting pagination inside `CardContent`.** Pass `Pagination` to the `footer` slot so the bottom border lines up with the rest of the dashboard grid.
 - **Adding filters to a `Widget` that doesn't own the data.** Header filters should only reconfigure this widget's content — never the rest of the page.
-- **Reaching for native HTML5 drag or `react-dnd`.** dnd-kit is the standard. Use `SortableGrid` (or `DragDropProvider` for cross-container flows). See [Drag and drop](/patterns/drag-and-drop).
+- **Reaching for native HTML5 drag or `react-dnd`.** dnd-kit is the standard. Use `SortableGrid` (or `DragDropProvider` for cross-container flows). See Drag and drop.
 
 ## Related
 
-- [Card](/components/card) — the lower-level primitive Widget composes.
-- [Pagination](/components/pagination) — used in the footer slot for tables.
-- [Drag and drop](/patterns/drag-and-drop) — the `SortableGrid` + dnd-kit standard Widget integrates with.
-- [Dashboard widgets](/patterns/dashboard-widgets) — chart and KPI dashboard tiles built on Widget.
-- [Charts foundation](/foundation/charts) — the rules every chart widget must satisfy.
+- [Card](/docs/components/card) — the lower-level primitive Widget composes.
+- [Pagination](/docs/components/pagination) — used in the footer slot for tables.
+- Drag and drop — the `SortableGrid` + dnd-kit standard Widget integrates with.
+- Dashboard widgets — chart and KPI dashboard tiles built on Widget.
+- [Charts foundation](/docs/foundation/charts) — the rules every chart widget must satisfy.

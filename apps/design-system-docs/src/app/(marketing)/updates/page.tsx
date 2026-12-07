@@ -9,7 +9,6 @@ export const metadata: Metadata = {
 	description: 'Product updates, new components, and MCP knowledge-base changes.',
 };
 
-export const revalidate = 300;
 
 function formatDate(iso: string) {
 	return new Date(iso).toLocaleDateString('en-US', {

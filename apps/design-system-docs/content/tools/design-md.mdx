@@ -1,6 +1,7 @@
 ---
 title: DESIGN.md
-description: The portable design brief — one agent-readable file carrying your brand colors, typography, tokens, and component overrides, so any AI agent generates on-brand UI.
+seoTitle: DESIGN.md — make Claude Code, Cursor & Codex follow your design system
+description: DESIGN.md is one file that tells any AI coding agent your brand colors, typography, tokens, and component overrides. Generate one for free and stop agents inventing hex values and spacing.
 category: Tools
 status: beta
 keywords:
@@ -106,14 +107,14 @@ components:
 
 means "primary buttons use my brand color and pill corners; everything else stays stock." Prefer token references (`{colors.primary}`) over repeated hex literals so a single color change ripples through every override.
 
-## How Pro uses it
+## How agents use it
 
-Free tier: agents in your repo read `DESIGN.md` directly — local, portable, works today.
+Agents in your repo read `DESIGN.md` directly — local, portable, works today, and free.
 
-[Pro](/pricing): upload the file at [`/connect`](/connect) (workspace ingestion). The MCP then serves your brief to **every** connected agent on your account — your teammate's Cursor and your CI agent generate the same brand without copying files around. Your tenant gets a hosted design-system page (like this site, themed to your tokens) you can share with your team.
+Hosted delivery of one brief to every agent on an account is not available right now; paid offerings are being reworked. See [pricing](/pricing).
 
 ## Related
 
-- [Install the agent](/introduction/install-agent)
-- [Tokens](/foundation/colors) — the Marmo defaults your overrides sit on
-- [Roadmap](/introduction/roadmap) — on-brand generation status
+- [Install the agent](/docs/introduction/install-agent)
+- [Tokens](/docs/foundation/colors) — the Marmo defaults your overrides sit on
+- [Roadmap](/docs/introduction/roadmap) — on-brand generation status

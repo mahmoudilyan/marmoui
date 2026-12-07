@@ -2,7 +2,14 @@ import type { NextConfig } from 'next';
 import { createMDX } from 'fumadocs-mdx/next';
 
 const nextConfig: NextConfig = {
-	output: 'standalone',
+	// Static export: the whole site ships as plain files in `out/` (hosted on
+	// Cloudflare Pages). No server, no middleware, no route handlers that read
+	// the request. Redirects live in `public/_redirects`.
+	output: 'export',
+	images: {
+		// No image optimizer without a server.
+		unoptimized: true,
+	},
 	turbopack: {
 		root: process.env.NEXT_TURBOPACK_ROOT || undefined,
 		rules: {
@@ -37,30 +44,6 @@ const nextConfig: NextConfig = {
 		optimisticClientCache: true,
 	},
 	transpilePackages: ['@marmoui/ui'],
-	async redirects() {
-		return [
-			{
-				source: '/docs',
-				destination: '/docs/introduction/get-started',
-				permanent: true,
-			},
-			{
-				source: '/docs/introduction/install-claude-plugin',
-				destination: '/docs/introduction/install-agent',
-				permanent: true,
-			},
-			{
-				source: '/docs/introduction/design-system-roadmap',
-				destination: '/docs/introduction/roadmap',
-				permanent: true,
-			},
-			{
-				source: '/docs/foundation/design-language',
-				destination: '/docs/foundation/voice-and-tone',
-				permanent: true,
-			},
-		];
-	},
 };
 
 const withMDX = createMDX();

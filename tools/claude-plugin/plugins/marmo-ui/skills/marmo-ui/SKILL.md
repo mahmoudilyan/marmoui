@@ -9,6 +9,8 @@ You are working on a Marmo product app that consumes `@marmoui/ui`, Marmo's inte
 
 If the `marmo-ui` MCP tools aren't available (calls to `mcp__marmo-ui__*` fail with "tool not found"), stop and tell the user to run `/plugin` and confirm `marmo-ui` is enabled. If the token is wrong (`401 Unauthorized` on any tool call), tell them to disable and reinstall the plugin (`/plugin uninstall marmo-ui@marmoui-plugins` then `/plugin install marmo-ui@marmoui-plugins`) — Claude Code will re-prompt for `marmo_mcp_token`. Don't fall back to writing components from memory.
 
+**If the server itself is unreachable** (connection error, timeout, or any `5xx` on a tool call), do not stop the user's work. Tell them once that the Marmo MCP is unavailable, then read the same facts from the installed package instead: component exports and prop types from `node_modules/@marmoui/ui/dist/*.d.ts` (or `packages/ui/src/components/` inside this monorepo). Use only props and exports you can see there, skip the MCP-only steps below, and say in your summary that the code was not validated by `review_generated_code`. Still never invent props or write from memory.
+
 ## Required steps (in order)
 
 ### 1. Verify the MCP is fresh
@@ -17,7 +19,7 @@ If the `marmo-ui` MCP tools aren't available (calls to `mcp__marmo-ui__*` fail w
 mcp__marmo-ui__get_knowledge_version
 ```
 
-Logs the `gitSha`, `indexedAt`, `componentCount`, and `patternCount`. Confirms you're talking to a healthy MCP. If it errors, surface the error to the user — don't silently fall back to guessing.
+Logs the `gitSha`, `indexedAt`, `componentCount`, and `patternCount`. Confirms you're talking to a healthy MCP. If it errors, surface the error to the user — don't silently fall back to guessing. For a server outage, use the package-source fallback described above.
 
 ### 2. Read the rules (once per session)
 

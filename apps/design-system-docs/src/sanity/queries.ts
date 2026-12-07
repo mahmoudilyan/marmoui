@@ -41,10 +41,11 @@ const POST_QUERY = /* groq */ `
 	}
 `;
 
-/** Revalidate CMS content every 5 minutes. */
-export const SANITY_REVALIDATE_SECONDS = 300;
-
-const fetchOptions = { next: { revalidate: SANITY_REVALIDATE_SECONDS } };
+/**
+ * The site is a static export: CMS content is fetched once at build time and
+ * baked into the HTML. A Sanity publish shows up after the next deploy.
+ */
+const fetchOptions = { cache: 'force-cache' as const };
 
 export async function getTestimonials(): Promise<Testimonial[]> {
 	const client = getSanityClient();

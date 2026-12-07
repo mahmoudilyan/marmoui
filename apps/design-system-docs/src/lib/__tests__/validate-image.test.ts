@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { svgIsSafe, validateImageContent } from '../../../../../lib/validate-image';
+import { svgIsSafe, validateImageContent } from '../validate-image';
 
 describe('validateImageContent', () => {
 	it('accepts a valid png magic-byte header', () => {
