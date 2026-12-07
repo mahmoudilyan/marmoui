@@ -1,6 +1,4 @@
-'use client';
-
-import React from 'react';
+import propsData from '@/data/component-props.json';
 
 interface PropInfo {
 	name: string;
@@ -14,53 +12,17 @@ interface PropsTableProps {
 	componentName: string;
 }
 
+const allProps = propsData as unknown as Record<string, { props?: PropInfo[] } | undefined>;
+
+/**
+ * Server component: reads the generated props JSON at build time and renders
+ * the table straight into the page HTML. No client fetch, so it works on a
+ * static host and the props are visible to crawlers.
+ */
 export function PropsTable({ componentName }: PropsTableProps) {
-	const [props, setProps] = React.useState<PropInfo[] | null>(null);
-	const [loading, setLoading] = React.useState(true);
-	const [error, setError] = React.useState<string | null>(null);
+	const props = allProps[componentName]?.props ?? [];
 
-	React.useEffect(() => {
-		async function loadProps() {
-			try {
-				const response = await fetch('/api/component-props?component=' + componentName);
-				if (!response.ok) {
-					throw new Error('Failed to load props');
-				}
-				const data = await response.json();
-				setProps(data.props || []);
-			} catch (err) {
-				setError(err instanceof Error ? err.message : 'Unknown error');
-			} finally {
-				setLoading(false);
-			}
-		}
-
-		loadProps();
-	}, [componentName]);
-
-	if (loading) {
-		return (
-			<div className="my-8">
-				<h2 className="text-2xl font-semibold mb-4">Props</h2>
-				<div className="animate-pulse">
-					<div className="h-10 bg-muted rounded mb-2"></div>
-					<div className="h-20 bg-muted rounded mb-2"></div>
-					<div className="h-20 bg-muted rounded"></div>
-				</div>
-			</div>
-		);
-	}
-
-	if (error) {
-		return (
-			<div className="my-8 p-4 border border-destructive bg-destructive/10 rounded-lg">
-				<h2 className="text-2xl font-semibold mb-2">Props</h2>
-				<p className="text-sm text-muted-foreground">Unable to load props documentation: {error}</p>
-			</div>
-		);
-	}
-
-	if (!props || props.length === 0) {
+	if (props.length === 0) {
 		return null;
 	}
 

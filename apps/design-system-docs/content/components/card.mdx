@@ -34,7 +34,7 @@ containers so the page does not become a stack of artificial boxes.
 
 ## Card vs Widget
 
-`Card` and [`Widget`](/components/widget) look similar but solve different jobs. `Widget` composes `Card` under the hood and adds dashboard-specific slots — pick by the job, not by the visual.
+`Card` and [`Widget`](/docs/components/widget) look similar but solve different jobs. `Widget` composes `Card` under the hood and adds dashboard-specific slots — pick by the job, not by the visual.
 
 | You're building… | Use | Why |
 | ---------------- | --- | --- |
@@ -232,18 +232,18 @@ import {
 
 | You want… | Use this |
 |---|---|
-| A KPI tile, chart tile, paginated table tile, or any reorderable dashboard cell | [`Widget`](/components/widget) |
+| A KPI tile, chart tile, paginated table tile, or any reorderable dashboard cell | [`Widget`](/docs/components/widget) |
 | A contact summary, account summary, file/media preview, or other non-dashboard bounded surface | `Card` with normal section padding |
 | A selectable option with card visuals | `RadioCard` or `CheckboxCard` |
 | A full page with header/actions | `PageSection` + plain page layout |
 | A form page or wizard step | Plain layout container, not `Card` by default |
 | A table page | `DataTable` inside the page layout |
 
-For dashboard-tile examples — Referral Sources, Automation, Leads Funnel, Lists Growth, Chatbot Stats, Top Buyers — see [`Widget`](/components/widget). `Widget` composes `Card` internally and bakes in the filter / actions / footer / sortable slots so you don't hand-roll them on top of `Card`.
+For dashboard-tile examples — Referral Sources, Automation, Leads Funnel, Lists Growth, Chatbot Stats, Top Buyers — see [`Widget`](/docs/components/widget). `Widget` composes `Card` internally and bakes in the filter / actions / footer / sortable slots so you don't hand-roll them on top of `Card`.
 
 ## Common Mistakes
 
-- **Hand-rolling `Card` + `CardHeader` + filter row for a dashboard tile.** Use [`Widget`](/components/widget) — it composes Card and ships the filter / actions / footer / sortable slots.
+- **Hand-rolling `Card` + `CardHeader` + filter row for a dashboard tile.** Use [`Widget`](/docs/components/widget) — it composes Card and ships the filter / actions / footer / sortable slots.
 - **Wrapping every generated form in Card.** Use `Card` only when the form is a bounded widget inside a larger page.
 - **Using normal card padding for stats.** Stats cards are compact and should use `px-space-md py-space-md` (16px on all sides).
 - **Using Card for full-page layout.** A card should not become the page shell. Use `Panel`, `PageSection`, and plain flex/grid containers for page structure.

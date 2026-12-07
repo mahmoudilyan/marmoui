@@ -35,9 +35,28 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
 		notFound();
 	}
 
+	// Frontmatter `title` doubles as the sidebar label ("Skeleton", "Get Started"),
+	// which is too bare for a search result. Build a descriptive, branded <title>
+	// unless the page sets its own `seoTitle`.
+	const title =
+		doc.seoTitle ??
+		(doc.category === 'Components'
+			? `${doc.title} — React ${doc.title} component | Marmo UI`
+			: `${doc.title} | Marmo UI`);
+
 	return {
-		title: doc.title,
+		title,
 		description: doc.description,
+		keywords: doc.keywords,
+		alternates: { canonical: page.url },
+		openGraph: {
+			title,
+			description: doc.description,
+			url: page.url,
+			type: 'article',
+			siteName: 'Marmo UI',
+		},
+		twitter: { card: 'summary_large_image', title, description: doc.description },
 	};
 }
 

@@ -45,7 +45,7 @@ import {
 
 `Chart` is a small set of composable primitives that wrap [Recharts](https://recharts.org) with Marmo's color tokens, accessibility defaults, and a mandatory tabular fallback. There is no proprietary chart component — you compose recharts primitives (`LineChart`, `BarChart`, `Line`, `Bar`, `XAxis`, …) directly inside `<ChartContainer>`. That keeps the API tiny and the visuals fully customizable.
 
-The full design rules live in **[Charts & data visualization](/foundation/charts)**. This page is the implementation surface.
+The full design rules live in **[Charts & data visualization](/docs/foundation/charts)**. This page is the implementation surface.
 
 **When to use**
 
@@ -450,7 +450,7 @@ Rule of thumb: if you'd be reaching for a recharts bar chart just to label rows 
 
 ## Accessibility
 
-Charts must satisfy every rule in [Charts & data visualization → Accessibility](/foundation/charts#accessibility-non-negotiable-checklist). The primitives bake several of them in; the rest are your job.
+Charts must satisfy every rule in [Charts & data visualization → Accessibility](/docs/foundation/charts#accessibility-non-negotiable-checklist). The primitives bake several of them in; the rest are your job.
 
 | Built in | Your job |
 |---|---|
@@ -494,11 +494,11 @@ Every meaningful chart ships with a tabular alternative for screen readers, expo
 - **Pie with > 4 slices.** Switch to a bar chart.
 - **Recharts bar chart just to label a ranked list.** Use `BarList` instead.
 
-The full reasoning lives in [Charts & data visualization](/foundation/charts).
+The full reasoning lives in [Charts & data visualization](/docs/foundation/charts).
 
 ## Related
 
-- [Charts & data visualization](/foundation/charts) — the criteria, decisions, and color rules every chart must pass.
-- [Card](/components/card) — wrap KPI tiles and chart surfaces.
-- [DataTable](/components/data-table) — for tabular data.
-- [Colors](/foundation/colors) — categorical, sequential, and diverging palettes.
+- [Charts & data visualization](/docs/foundation/charts) — the criteria, decisions, and color rules every chart must pass.
+- [Card](/docs/components/card) — wrap KPI tiles and chart surfaces.
+- [DataTable](/docs/components/data-table) — for tabular data.
+- [Colors](/docs/foundation/colors) — categorical, sequential, and diverging palettes.

@@ -104,10 +104,11 @@ async function stripMarkdown(markdown: string): Promise<string> {
 export async function buildSearchIndex(): Promise<SearchIndexItem[]> {
 	const components = await getAllContent('components');
 	const foundation = await getAllContent('foundation');
-	const patterns = await getAllContent('patterns');
 	const introduction = await getAllContent('introduction');
 
-	const allContent = [...components, ...foundation, ...patterns, ...introduction];
+	// `content/patterns` is private Pro content (gitignored, present only on
+	// some dev machines). It must never be indexed into the public search file.
+	const allContent = [...components, ...foundation, ...introduction];
 
 	return allContent.map(item => ({
 		title: item.title,

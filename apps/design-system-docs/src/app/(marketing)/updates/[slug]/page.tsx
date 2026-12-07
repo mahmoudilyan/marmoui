@@ -5,7 +5,7 @@ import { PortableText } from 'next-sanity';
 import siteConfig from '@/../site.config';
 import { getPost, getPosts } from '@/sanity/queries';
 
-export const revalidate = 300;
+export const dynamicParams = false;
 
 type Params = { slug: string };
 

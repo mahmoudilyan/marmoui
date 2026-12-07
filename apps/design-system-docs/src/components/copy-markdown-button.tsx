@@ -27,7 +27,7 @@ export function CopyMarkdownButton({ slug, title, description }: CopyMarkdownBut
 		setIsLoading(true);
 		try {
 			const slugPath = slug.join('/');
-			const response = await fetch(`/api/markdown/${slugPath}`);
+			const response = await fetch(`/markdown/${slugPath}.md`);
 			if (response.ok) {
 				const text = await response.text();
 				setContent(text);

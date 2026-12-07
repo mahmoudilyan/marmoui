@@ -18,8 +18,8 @@ Then just ask your agent: *"Build a billing dashboard with Marmo UI."*
 ## How it works
 
 - **[`@marmoui/ui`](packages/ui)** — an open-source React 19 design system (MIT, public npm). Tables, charts, forms, app shells — everything a product UI needs, light + dark from one token set.
-- **The Marmo MCP** — a hosted knowledge server your agent connects to. Instead of guessing from training data, the agent reads live component APIs, composition patterns, and generation rules, and validates its output (`review_generated_code`) before reporting done. Wrong imports and invented props get caught and fixed before you ever see them.
-- **[Claude Code plugin](tools/claude-plugin)** — `/plugin marketplace add mahmoudilyan/marmoui` → `/plugin install marmo-ui@marmoui-plugins`. Bundles the MCP plus the `marmo-ui` skill and `/marmo-ui:*` commands (`init`, `design-md`, `build`) that enforce the find → generate → validate workflow.
+- **The Marmo MCP** — a local knowledge server your agent starts on your machine (`npx -y marmoui@latest mcp`, stdio). Free, no account, no token. Instead of guessing from training data, the agent reads component APIs and generation rules that ship inside the `marmoui` npm package, and validates its output (`review_generated_code`) before reporting done. Wrong imports and invented props get caught and fixed before you ever see them.
+- **[Claude Code plugin](tools/claude-plugin)** — `/plugin marketplace add mahmoudilyan/marmoui` → `/plugin install marmo-ui@marmoui-plugins`. Starts the local MCP and adds the `marmo-ui` skill and `/marmo-ui:*` commands (`init`, `design-md`, `marmo-build`, `override`, `prototype`) that enforce the find → generate → validate workflow.
 
 <p align="center">
   <img src=".github/assets/connect-agent.png" alt="One command — npx marmoui init — wires Claude Code, Codex, Cursor and Gemini CLI to the Marmo MCP" width="620">
@@ -33,19 +33,30 @@ Every component ships both themes off the same semantic tokens (`bg`, `panel`, `
 | --- | --- |
 | <img src=".github/assets/docs-light.png" alt="Marmo UI docs, DataTable live preview in light theme"> | <img src=".github/assets/docs-dark.png" alt="The same DataTable preview in dark theme"> |
 
-## Free vs Pro
+## Manual MCP setup
 
-| | Free | [Pro — $9.99/mo, 14-day free trial](https://www.marmoui.com/pricing) |
-| --- | --- | --- |
-| React components (`@marmoui/ui`, MIT) | ✓ | ✓ |
-| Core MCP — live props, validation, default Marmo styling | ✓ | ✓ |
-| Docs, Figma library | ✓ | ✓ |
-| **On-brand generation** — your [`DESIGN.md`](https://www.marmoui.com/docs/tools/design-md) (colors, type, tokens, component overrides) drives every screen any connected agent generates | | ✓ |
-| Composition patterns library (app shells, dashboards, forms) | | ✓ |
-| Pro blocks, generated straight into your repo | | ✓ |
-| Personal MCP token + hosted, brand-themed design-system page | | ✓ |
+`npx marmoui init` writes this for every detected client. To add it by hand:
 
-**Pro mode in one sentence:** the free tier makes your agent *correct*; Pro makes it *yours* — run `/marmo-ui:init` (or write a `DESIGN.md` by hand), upload it at [marmoui.com/connect](https://www.marmoui.com/connect), and every agent on your account generates UI in your brand instead of the Marmo defaults. Generation always happens in **your** agent with **your** LLM tokens; the code lands in your repo and you own it fully.
+```json
+{
+  "mcpServers": {
+    "marmo-ui": {
+      "command": "npx",
+      "args": ["-y", "marmoui@latest", "mcp"]
+    }
+  }
+}
+```
+
+Claude Code: `claude mcp add marmo-ui -- npx -y marmoui@latest mcp`
+
+Tools: `get_knowledge_version`, `get_design_guidelines`, `list_components`, `search_components`, `get_component_info`, `review_generated_code`, `validate_component_usage`. Composition patterns are not part of the free local server; `get_pattern` is registered but answers "not available".
+
+## What is free
+
+Everything in this repo is free and open source: the `@marmoui/ui` components (MIT), the docs, the `marmoui` CLI with its local MCP server, and the Claude Code plugin. Nothing needs an account.
+
+To generate in your own brand, add a [`DESIGN.md`](https://www.marmoui.com/docs/tools/design-md) (colors, type, tokens, component overrides) to your repo — run `/marmo-ui:init` or write it by hand. Agents working in the repo read it directly. Generation always happens in **your** agent with **your** LLM tokens; the code lands in your repo and you own it fully.
 
 ## Monorepo structure
 
@@ -54,11 +65,11 @@ Every component ships both themes off the same semantic tokens (`bg`, `panel`, `
 │   └── design-system-docs/    # marmoui.com — docs + marketing site
 ├── packages/
 │   ├── ui/                    # @marmoui/ui — publishable component library
-│   └── cli/                   # marmoui — npx marmoui init
+│   └── cli/                   # marmoui — npx marmoui init + local MCP server
 └── tools/claude-plugin/       # Claude Code plugin + marketplace
 ```
 
-The hosted MCP server and platform services live in a private repository; this repo talks to them only through the hosted MCP at `mcp.marmoui.com`.
+The MCP server runs locally from the `marmoui` npm package (`npx -y marmoui@latest mcp`). Its knowledge ships inside the package, so it updates when the package updates. Composition patterns are not included.
 
 ## Using `@marmoui/ui` directly
 
@@ -96,4 +107,4 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) — workflow, Conventional Commits (enf
 
 ## License
 
-MIT — see [LICENSE](./LICENSE). Components are free forever; a component that ships free never moves behind the paywall.
+MIT — see [LICENSE](./LICENSE).

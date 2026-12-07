@@ -6,7 +6,7 @@ description: Initialize a project for on-brand Marmo UI generation — detect or
 
 Bootstrap this project's design identity. If a `DESIGN.md` (or `design.md`) already exists at the project root, read it, report its brand name + primary color, and stop — never overwrite without an explicit ask. Otherwise: **detect what you can, interview for what you can't, then write `DESIGN.md`**.
 
-The file follows the Stitch DESIGN.md structure (YAML frontmatter with design tokens, prose body with usage rules) so any agent — Claude, Cursor, Codex, Gemini — can generate on-brand UI from it. For Pro tenants the same file is what workspace ingestion uploads to the MCP.
+The file follows the Stitch DESIGN.md structure (YAML frontmatter with design tokens, prose body with usage rules) so any agent — Claude, Cursor, Codex, Gemini — can generate on-brand UI from it.
 
 ## Step 1 — Detect before asking
 
@@ -15,7 +15,7 @@ Scan the project and pre-fill every token you can. Do not ask about anything you
 - **Colors** — `:root` custom properties in global CSS, `tailwind.config.*` `theme.extend.colors`, existing `tokens.css` / `tokens.json`.
 - **Typography** — `next/font` imports, `@fontsource/*` deps, Google Fonts `<link>`s, `fontFamily` in Tailwind config.
 - **Radius / spacing** — `--radius-*` / `--space-*` custom properties, Tailwind `borderRadius` / `spacing` extensions.
-- **Layout** — presence of a sidebar shell (`SidebarProvider`, `app-shell` pattern) vs. topbar marketing layout in existing routes.
+- **Layout** — presence of a sidebar shell (`SidebarProvider`) vs. topbar marketing layout in existing routes.
 - **Dark mode** — `.dark` class usage, `next-themes`, `prefers-color-scheme` blocks.
 
 ## Step 2 — Interview for the gaps
@@ -97,7 +97,7 @@ Token rules:
 ## Step 4 — Wire it up
 
 1. Report: path written, brand name, primary color, fonts, and which values were detected vs. asked vs. inferred.
-2. Tell the user: any agent reading this repo now generates on-brand; Pro tenants can upload it at `/connect` (workspace ingestion) so the MCP serves it to **every** connected agent automatically.
+2. Tell the user: any agent reading this repo now generates on-brand. The file stays in the repo; nothing is uploaded.
 3. Treat `DESIGN.md` as the source of truth for all UI generation in this session.
 
 ## User request

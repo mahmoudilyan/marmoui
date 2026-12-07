@@ -7,7 +7,7 @@ import { getArticle, getArticles } from '@/sanity/queries';
 
 const SITE_URL = 'https://www.marmoui.com';
 
-export const revalidate = 300;
+export const dynamicParams = false;
 
 type Params = { slug: string };
 

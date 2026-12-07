@@ -18,6 +18,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+	// Without this, relative canonical/OG URLs resolve against the deployment
+	// host (*.vercel.app) instead of the production domain.
+	metadataBase: new URL('https://www.marmoui.com'),
 	title: siteConfig.title,
 	description: siteConfig.description,
 	keywords: siteConfig.keywords,

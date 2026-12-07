@@ -2,13 +2,14 @@ import type { MetadataRoute } from 'next';
 
 const SITE_URL = 'https://www.marmoui.com';
 
+export const dynamic = 'force-static';
+
 export default function robots(): MetadataRoute.Robots {
 	return {
 		rules: [
 			{
 				userAgent: '*',
 				allow: '/',
-				disallow: ['/account', '/signin', '/api/', '/t/', '/unlock', '/oauth/'],
 			},
 			// Explicitly invite AI search/citation crawlers.
 			{ userAgent: 'GPTBot', allow: '/' },

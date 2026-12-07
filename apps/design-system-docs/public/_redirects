@@ -1,0 +1,6 @@
+# Cloudflare Pages redirects (moved from next.config.ts redirects()).
+/docs /docs/introduction/get-started 301
+/docs/ /docs/introduction/get-started 301
+/docs/introduction/install-claude-plugin /docs/introduction/install-agent 301
+/docs/introduction/design-system-roadmap /docs/introduction/roadmap 301
+/docs/foundation/design-language /docs/foundation/voice-and-tone 301

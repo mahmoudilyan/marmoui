@@ -6,10 +6,9 @@ import { getPosts } from '@/sanity/queries';
 
 export const metadata: Metadata = {
 	title: `Updates — ${siteConfig.title}`,
-	description: 'Product updates, new components, and MCP knowledge-base changes.',
+	description: 'Product updates, new components, and MCP knowledge changes.',
 };
 
-export const revalidate = 300;
 
 function formatDate(iso: string) {
 	return new Date(iso).toLocaleDateString('en-US', {
@@ -32,8 +31,8 @@ export default async function UpdatesPage() {
 					What&apos;s new in Marmo
 				</h1>
 				<p className="mt-4 text-[17px] leading-relaxed text-ink-light">
-					New components, pattern releases, and MCP knowledge-base changes. Your connected agent
-					picks these up automatically — this page is for the humans.
+					New components and MCP knowledge changes. Your agent gets them when the marmoui npm package
+					updates — this page is for the humans.
 				</p>
 
 				<div className="mt-14">

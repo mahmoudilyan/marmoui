@@ -1,6 +1,7 @@
 ---
 title: DESIGN.md
-description: The portable design brief — one agent-readable file carrying your brand colors, typography, tokens, and component overrides, so any AI agent generates on-brand UI.
+seoTitle: DESIGN.md — make Claude Code, Cursor & Codex follow your design system
+description: DESIGN.md is one file that tells any AI coding agent your brand colors, typography, tokens, and component overrides. Generate one for free and stop agents inventing hex values and spacing.
 category: Tools
 status: beta
 keywords:
@@ -11,7 +12,7 @@ keywords:
   - stitch
   - init
   - component overrides
-lastUpdated: 2026-07-05
+lastUpdated: 2026-12-07
 ---
 
 # DESIGN.md
@@ -21,7 +22,7 @@ lastUpdated: 2026-07-05
 Two ways to get one:
 
 - **`/marmo-ui:init`** (free, local) — the plugin detects what your codebase already answers (Tailwind config, CSS custom properties, fonts) and interviews you for the rest: brand name, primary color, fonts, layout, rounding, spacing density, dark mode. Writes `DESIGN.md` if none exists — it never overwrites one.
-- **`/marmo-ui:design-md`** (Pro) — pulls your tenant's canonical brief from the MCP, so the file always matches what the server serves to every connected agent.
+- **`/marmo-ui:design-md`** (free, local) — builds the file from the local MCP's design guidelines and component list plus the tokens it finds in your project. Use it when you want the component inventory included.
 
 ## Structure
 
@@ -106,14 +107,12 @@ components:
 
 means "primary buttons use my brand color and pill corners; everything else stays stock." Prefer token references (`{colors.primary}`) over repeated hex literals so a single color change ripples through every override.
 
-## How Pro uses it
+## How agents use it
 
-Free tier: agents in your repo read `DESIGN.md` directly — local, portable, works today.
-
-[Pro](/pricing): upload the file at [`/connect`](/connect) (workspace ingestion). The MCP then serves your brief to **every** connected agent on your account — your teammate's Cursor and your CI agent generate the same brand without copying files around. Your tenant gets a hosted design-system page (like this site, themed to your tokens) you can share with your team.
+Agents in your repo read `DESIGN.md` directly — local, portable, works today, and free.
 
 ## Related
 
-- [Install the agent](/introduction/install-agent)
-- [Tokens](/foundation/colors) — the Marmo defaults your overrides sit on
-- [Roadmap](/introduction/roadmap) — on-brand generation status
+- [Install the agent](/docs/introduction/install-agent)
+- [Tokens](/docs/foundation/colors) — the Marmo defaults your overrides sit on
+- [Roadmap](/docs/introduction/roadmap) — on-brand generation status

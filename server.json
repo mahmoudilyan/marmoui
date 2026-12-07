@@ -1,17 +1,29 @@
 {
 	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
 	"name": "io.github.mahmoudilyan/marmo-ui",
-	"description": "Live React design-system APIs, patterns, and code validation so AI agents build real UI, not slop.",
+	"description": "React design-system component APIs, generation rules, and code validation for AI agents.",
 	"repository": {
 		"url": "https://github.com/mahmoudilyan/marmoui",
 		"source": "github"
 	},
-	"version": "1.1.1",
+	"version": "1.2.0",
 	"websiteUrl": "https://www.marmoui.com",
-	"remotes": [
+	"packages": [
 		{
-			"type": "streamable-http",
-			"url": "https://mcp.marmoui.com/mcp"
+			"registryType": "npm",
+			"registryBaseUrl": "https://registry.npmjs.org",
+			"identifier": "marmoui",
+			"version": "0.2.0",
+			"runtimeHint": "npx",
+			"transport": {
+				"type": "stdio"
+			},
+			"packageArguments": [
+				{
+					"type": "positional",
+					"value": "mcp"
+				}
+			]
 		}
 	]
 }

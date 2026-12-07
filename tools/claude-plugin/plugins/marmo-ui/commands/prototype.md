@@ -30,9 +30,7 @@ broken composition is going to surface in a comment thread inside an hour.
    non-empty, ask for a different name.
 
 3. **Copy the starter template.** Source = `apps/prototype-starter/`
-   in the `marmo-ui` monorepo (resolve via
-   `mcp__marmo-ui__get_knowledge_version().repoRoot` if available,
-   otherwise ask the user for the path). Copy excluding `node_modules`,
+   in the `marmo-ui` monorepo (ask the user for the path). Copy excluding `node_modules`,
    `dist`, `.turbo`. Rewrite the `package.json` `name` field to match
    the new directory.
 
@@ -45,9 +43,9 @@ broken composition is going to surface in a comment thread inside an hour.
 5. **Generate the screen** from the user's `$ARGUMENTS` description.
    - Call `mcp__marmo-ui__get_knowledge_version` once.
    - Call `mcp__marmo-ui__get_design_guidelines` once.
-   - Pick the closest pattern via `mcp__marmo-ui__get_pattern` if one
-     matches; otherwise `mcp__marmo-ui__search_components` and
-     `mcp__marmo-ui__get_component_info` per component.
+   - `mcp__marmo-ui__search_components`, then
+     `mcp__marmo-ui__get_component_info` per component. Do not call
+     `get_pattern` — patterns are not part of the free local server.
    - Write the JSX into `src/App.tsx`, replacing the placeholder.
    - Imports only from `@marmoui/ui` + `react-icons/md`.
    - Run `mcp__marmo-ui__review_generated_code` on the final file. Fix

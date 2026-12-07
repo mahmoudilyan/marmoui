@@ -9,6 +9,8 @@ declare global {
 		LemonSqueezy?: { Url: { Open: (url: string) => void } };
 		createLemonSqueezy?: () => void;
 		rdt?: (event: string, name: string) => void;
+		gtag?: (command: 'event', name: string, params?: Record<string, unknown>) => void;
+		fbq?: (command: 'track', name: string) => void;
 	}
 }
 
@@ -35,6 +37,13 @@ export function BuyProButton({
 
 	const openOverlay = (e: React.MouseEvent<HTMLAnchorElement>) => {
 		window.rdt?.('track', 'AddToCart'); // Reddit pixel conversion event
+		// GA4 + Meta: without these the only checkout signal lives in Reddit Ads.
+		window.gtag?.('event', 'begin_checkout', {
+			currency: 'USD',
+			items: [{ item_id: 'marmo-pro', item_name: 'Marmo UI Pro' }],
+			page_path: window.location.pathname,
+		});
+		window.fbq?.('track', 'InitiateCheckout');
 		if (!window.LemonSqueezy?.Url) return; // fall back to href
 		e.preventDefault();
 		window.LemonSqueezy.Url.Open(href);
