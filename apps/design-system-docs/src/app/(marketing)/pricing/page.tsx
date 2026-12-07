@@ -6,7 +6,7 @@ import siteConfig from '@/../site.config';
 export const metadata: Metadata = {
 	title: `Pricing — ${siteConfig.title}`,
 	description:
-		'Everything Marmo UI offers today is free and open source. Paid offerings are being reworked and nothing is for sale right now.',
+		'Everything Marmo UI offers today is free and open source. No paid plan is for sale right now; fixed-price services are listed separately.',
 	alternates: { canonical: '/pricing' },
 };
 
@@ -71,13 +71,33 @@ export default function PricingPage() {
 					</div>
 				</div>
 
+				{/* Services */}
+				<div className="mx-auto mt-14 max-w-2xl rounded-[12px] border border-border-secondary bg-white px-8 py-10 text-center">
+					<h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] font-bold text-ink-dark tracking-[-0.72px]">
+						Fixed-price services
+					</h2>
+					<p className="mx-auto mt-2 max-w-md text-[15px] leading-relaxed text-ink-light">
+						If your AI coding agent produces off-brand UI, there are two fixed-price services: an
+						Agent Drift Audit for $290 and a one-week Agent-Ready Sprint. Both work with your
+						existing design system.
+					</p>
+					<div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+						<Link
+							href="/services"
+							className="inline-flex h-11 items-center rounded-[6px] border border-border-secondary bg-white px-5 text-[15px] font-medium text-ink transition-colors hover:bg-panel"
+						>
+							See services
+						</Link>
+					</div>
+				</div>
+
 				{/* Paid status */}
 				<div className="mx-auto mt-14 max-w-2xl rounded-[12px] border border-border-secondary bg-panel px-8 py-10 text-center">
 					<h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] font-bold text-ink-dark tracking-[-0.72px]">
 						Paid plans are being reworked
 					</h2>
 					<p className="mx-auto mt-2 max-w-md text-[15px] leading-relaxed text-ink-light">
-						Nothing is for sale at the moment, and accounts and sign-in are switched off. If you
+						No paid plan is for sale at the moment, and accounts and sign-in are switched off. If you
 						have a question, or want to tell us what you would pay for, open an issue on GitHub.
 					</p>
 					<div className="mt-6 flex flex-wrap items-center justify-center gap-3">

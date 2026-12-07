@@ -1,11 +1,12 @@
 {
   "mcpServers": {
     "marmo-ui": {
-      "type": "http",
-      "url": "${user_config.mcp_url}",
-      "headers": {
-        "Authorization": "Bearer ${user_config.marmo_mcp_token}"
-      }
+      "command": "npx",
+      "args": [
+        "-y",
+        "marmoui@latest",
+        "mcp"
+      ]
     }
   }
 }

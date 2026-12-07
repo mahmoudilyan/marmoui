@@ -41,7 +41,7 @@ export function HeroSection() {
 
 					<p className="mt-5 text-[16px] leading-relaxed text-ink">
 						Marmo gives {agentNames.slice(0, -1).join(', ')} and {agentNames.at(-1)} a real design
-						system over MCP — component APIs, composition patterns, and your own tokens. Ship
+						system over MCP — component APIs, generation rules, and your own tokens. Ship
 						production dashboards and apps in minutes, in your style. No AI slop.
 					</p>
 

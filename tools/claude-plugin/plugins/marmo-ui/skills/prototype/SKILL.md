@@ -85,9 +85,9 @@ commit `.env.local`.
 Pick the right primitive using the MCP, exactly like the `marmo-ui` skill:
 
 - **Ask the user which icon library they want** (default: `phosphor`; also `material`, `lucide`, `tabler`, `heroicons`, `feather`). Pass that `iconLibrary` to every MCP call below.
-- Known pattern (login, dashboard, settings, app-shell, onboarding) →
-  `mcp__marmo-ui__get_pattern`
-- Otherwise → `mcp__marmo-ui__search_components` + `get_component_info`
+- `mcp__marmo-ui__search_components` + `get_component_info` for every
+  component. Do not call `get_pattern` — composition patterns are not part
+  of the free local server.
 
 Write the JSX into `src/App.tsx`, replacing the placeholder. UI imports only
 from `@marmoui/ui`; icons only from the chosen library (default

@@ -8,6 +8,7 @@ const columns = [
 		links: [
 			{ label: 'React components', href: siteConfig.componentsUrl },
 			{ label: 'Pricing', href: siteConfig.pricingUrl },
+			{ label: 'Services', href: '/services' },
 			{ label: 'Updates', href: siteConfig.updatesUrl },
 			{ label: 'Roadmap', href: '/docs/introduction/roadmap' },
 			{ label: 'Connect your agent', href: siteConfig.connectUrl },

@@ -12,7 +12,7 @@ keywords:
   - stitch
   - init
   - component overrides
-lastUpdated: 2026-07-05
+lastUpdated: 2026-12-07
 ---
 
 # DESIGN.md
@@ -22,7 +22,7 @@ lastUpdated: 2026-07-05
 Two ways to get one:
 
 - **`/marmo-ui:init`** (free, local) — the plugin detects what your codebase already answers (Tailwind config, CSS custom properties, fonts) and interviews you for the rest: brand name, primary color, fonts, layout, rounding, spacing density, dark mode. Writes `DESIGN.md` if none exists — it never overwrites one.
-- **`/marmo-ui:design-md`** (Pro) — pulls your tenant's canonical brief from the MCP, so the file always matches what the server serves to every connected agent.
+- **`/marmo-ui:design-md`** (free, local) — builds the file from the local MCP's design guidelines and component list plus the tokens it finds in your project. Use it when you want the component inventory included.
 
 ## Structure
 
@@ -110,8 +110,6 @@ means "primary buttons use my brand color and pill corners; everything else stay
 ## How agents use it
 
 Agents in your repo read `DESIGN.md` directly — local, portable, works today, and free.
-
-Hosted delivery of one brief to every agent on an account is not available right now; paid offerings are being reworked. See [pricing](/pricing).
 
 ## Related
 

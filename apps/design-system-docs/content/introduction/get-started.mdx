@@ -1,7 +1,7 @@
 ---
 title: Get Started
 seoTitle: Marmo UI — React design system + MCP for Claude Code, Cursor & Codex
-description: Install Marmo UI, an open-source React design system with a free MCP server. Connect Claude Code, Cursor, Codex, or Gemini so your AI agent builds on-brand dashboards without guessing props.
+description: Install Marmo UI, an open-source React design system with a free, local MCP server. Connect Claude Code, Cursor, Codex, or Gemini so your AI agent builds on-brand dashboards without guessing props.
 category: Introduction
 status: stable
 keywords:
@@ -17,30 +17,37 @@ keywords:
   - codex
   - cursor
   - gemini
-lastUpdated: 2026-07-05
+lastUpdated: 2026-12-07
 ---
 
 # Marmo UI Design System
 
-Marmo is two things that work as one: an open-source React component library (`@marmoui/ui`) and a hosted **MCP server** that makes the AI agent you already use — Claude Code, Codex, Cursor, Gemini CLI — genuinely good at building UI with it. The agent reads live component APIs, composition patterns, and your design tokens instead of guessing, and its output is validated before it reports done. Production dashboards and apps in minutes — in your style, not template defaults.
+Marmo is two things that work as one: an open-source React component library (`@marmoui/ui`) and a free, local **MCP server** that makes the AI agent you already use — Claude Code, Codex, Cursor, Gemini CLI — good at building UI with it. The server runs on your machine and needs no account and no token. The agent reads real component APIs, generation rules, and your design tokens instead of guessing, and its output is validated before it reports done. Production dashboards and apps in minutes — in your style, not template defaults.
 
 ## Fastest path: connect your agent
 
-Add the Marmo MCP to your agent and ask it to build. One config block, no new tool to learn:
+Add the Marmo MCP to your agent and ask it to build. One command sets up every client it detects:
+
+```bash
+npx marmoui init
+```
+
+Or add the server entry yourself:
 
 ```json
 {
 	"mcpServers": {
 		"marmo-ui": {
-			"url": "https://mcp.marmoui.com/mcp"
+			"command": "npx",
+			"args": ["-y", "marmoui@latest", "mcp"]
 		}
 	}
 }
 ```
 
-- **Claude Code** — `claude mcp add --transport http marmo-ui https://mcp.marmoui.com/mcp`
+- **Claude Code** — `claude mcp add marmo-ui -- npx -y marmoui@latest mcp`
 - **Cursor** — add the block above to `.cursor/mcp.json`
-- **Codex / Gemini CLI / Windsurf** — see each client's MCP config; same URL
+- **Codex / Gemini CLI / Windsurf** — same command and arguments; see [Install the agent](/docs/introduction/install-agent)
 
 Then prompt: _"Build a billing dashboard with a data table and usage charts using Marmo UI."_ The agent installs `@marmoui/ui`, composes real components, and validates the result.
 
@@ -126,7 +133,7 @@ Make sure your project has these peer dependencies installed:
 
 ### What is free
 
-Everything documented on this site is free and open source: the `@marmoui/ui` package (MIT), these docs, and the `npx marmoui init` setup. Paid offerings are being reworked and nothing is for sale right now. See [pricing](/pricing).
+Everything documented on this site is free and open source: the `@marmoui/ui` package (MIT), these docs, the `npx marmoui init` setup, and the local MCP server. No paid plan is for sale right now; fixed-price services are listed at [/services](/services).
 
 ---
 

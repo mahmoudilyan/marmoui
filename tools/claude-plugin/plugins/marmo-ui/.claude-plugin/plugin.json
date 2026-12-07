@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "marmo-ui",
-  "description": "MCP-backed workflow for building UI with @marmoui/ui. Bundles the marmo-ui skill, /marmo-ui:* commands, and the Marmo MCP server so agents read real component props instead of guessing. Works free without a token; add your Pro token for on-brand generation.",
+  "description": "MCP-backed workflow for building UI with @marmoui/ui. Bundles the marmo-ui skill, /marmo-ui:* commands, and the local Marmo MCP server (npx -y marmoui@latest mcp) so agents read real component props instead of guessing. Free, no account, no token.",
   "author": {
     "name": "Marmo UI Team",
     "email": "design-system@marmoui.com"
@@ -14,20 +14,5 @@
     "design-system",
     "ui",
     "mcp"
-  ],
-  "userConfig": {
-    "marmo_mcp_token": {
-      "type": "string",
-      "title": "Marmo token (optional \u2014 leave empty to start free)",
-      "description": "Three tiers: EMPTY = anonymous (full component knowledge, ~100 calls/day) \u00b7 FREE account token = no daily limit (marmoui.com/connect, no card) \u00b7 PRO token = your brand drives generation + composition patterns (marmoui.com/pricing). You can also sign in later via /mcp \u2192 marmo-ui \u2192 Authenticate.",
-      "required": false,
-      "default": ""
-    },
-    "mcp_url": {
-      "type": "string",
-      "title": "Marmo MCP URL (leave default)",
-      "description": "Override the MCP server URL. Leave the default unless running the MCP locally.",
-      "default": "https://mcp.marmoui.com/mcp"
-    }
-  }
+  ]
 }

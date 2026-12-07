@@ -1,6 +1,6 @@
 ---
 title: Claude Plugin & MCP
-description: How to install, use, and troubleshoot the Marmo UI Claude Code plugin and the MCP server it connects to. The fastest way for AI agents to write correct @marmoui/ui code.
+description: How to install, use, and troubleshoot the Marmo UI Claude Code plugin and the local MCP server it starts. The fastest way for AI agents to write correct @marmoui/ui code.
 category: Tools
 status: stable
 keywords:
@@ -14,56 +14,49 @@ keywords:
   - cursor
   - install
   - setup
-lastUpdated: 2026-07-06
+lastUpdated: 2026-12-07
 ---
 
 # Claude Plugin & MCP
 
-The **Marmo UI Claude Code plugin** is the recommended way for engineers to use AI to build UI with `@marmoui/ui`. It bundles three things into a single install:
+The **Marmo UI Claude Code plugin** is the recommended way to use AI to build UI with `@marmoui/ui` in Claude Code. It bundles three things into a single install:
 
 1. A **skill** that auto-triggers whenever you ask Claude to build, edit, or review UI code.
 2. Five **slash commands** (`/marmo-ui:init`, `/marmo-ui:marmo-build`, `/marmo-ui:override`, `/marmo-ui:design-md`, `/marmo-ui:prototype`) for explicit workflows — see the [command reference](#slash-commands).
-3. The **Marmo UI MCP server** — a hosted service that streams the current design-system knowledge (every component, every prop, every pattern) into Claude's context.
+3. The **Marmo UI MCP server** — a local server that gives Claude the design-system knowledge (every component and every prop) and validates generated code.
 
-The result: Claude stops hallucinating prop names, stops importing `@chakra-ui/react`, and starts producing code that compiles and matches your design system on the first try.
-
-> One install per developer, one time. Updates arrive automatically — no per-repo config, no env vars, no shell exports.
+The MCP server runs on your machine. It is free and needs no account and no token.
 
 ---
 
 ## Architecture
 
 ```
-                  ┌──────────────────────────────────┐
-                  │      Your repo (any product app) │
-                  │                                  │
-                  │   Claude Code session            │
-                  │   ─────────────────              │
-                  │   Skill auto-loads               │
-                  │   Slash command available        │
-                  └─────────────┬────────────────────┘
-                                │  HTTPS + Bearer token
-                                ▼
-                  ┌──────────────────────────────────┐
-                  │   marmo-ui MCP server (hosted)  │
-                  │   ──────────────────────────     │
-                  │   • Component index (74+)        │
-                  │   • Pattern catalog              │
-                  │   • Prop signatures (live)       │
-                  │   • Validators                   │
-                  └─────────────┬────────────────────┘
-                                │  Re-indexes on every push
-                                ▼
-                  ┌──────────────────────────────────┐
-                  │   mahmoudilyan/marmoui repo      │
-                  │   ──────────────────────────     │
-                  │   • packages/ui/src/             │
-                  │   • content/components/*.mdx     │
-                  │   • content/patterns/*.mdx       │
-                  └──────────────────────────────────┘
+   ┌──────────────────────────────────┐
+   │  Your repo                       │
+   │                                  │
+   │  Claude Code session             │
+   │  • Skill auto-loads              │
+   │  • Slash commands available      │
+   └─────────────┬────────────────────┘
+                 │  stdio (local process)
+                 ▼
+   ┌──────────────────────────────────┐
+   │  marmo-ui MCP server             │
+   │  npx -y marmoui@latest mcp       │
+   │  • Component index               │
+   │  • Prop signatures               │
+   │  • Design guidelines             │
+   │  • Validators                    │
+   └─────────────┬────────────────────┘
+                 │  knowledge bundled in
+                 ▼
+   ┌──────────────────────────────────┐
+   │  marmoui npm package             │
+   └──────────────────────────────────┘
 ```
 
-When you push a component change or update an MDX file, the deployed MCP rebuilds its index within ~2 minutes and every developer's Claude Code session automatically sees the new data on its next tool call. Nobody has to update anything.
+The knowledge ships inside the `marmoui` npm package, so it updates when the package updates. Nothing is sent to a Marmo server.
 
 ---
 
@@ -76,24 +69,9 @@ In Claude Code, run these two commands inside any repo:
 /plugin install marmo-ui@marmoui-plugins
 ```
 
-When prompted for `marmo_mcp_token`, paste the team-wide bearer token (ask Dan for the token"). 
+That's it. There is nothing to paste and nothing to sign up for. The MCP server starts with your next session. The first start downloads the `marmoui` package from npm, so you need Node 18 or newer and a network connection once.
 
-That's it. The MCP starts automatically on the next tool call.
-
-> You need GitHub read access to `mahmoudilyan/marmoui` for `/plugin marketplace add` to clone the marketplace catalog.
-
-### One-paste alternative
-
-If you'd rather skip the prompt:
-
-```bash
-CLAUDE_PLUGIN_OPTION_MARMO_MCP_TOKEN=<paste-team-token-here> \
-  claude plugin marketplace add mahmoudilyan/marmoui && \
-CLAUDE_PLUGIN_OPTION_MARMO_MCP_TOKEN=<paste-team-token-here> \
-  claude plugin install marmo-ui@marmoui-plugins
-```
-
-Same end state — token goes straight to the OS keychain.
+Not using Claude Code? Run `npx marmoui init` in your project instead — see [Install the agent](/docs/introduction/install-agent).
 
 ---
 
@@ -103,14 +81,14 @@ In Claude Code:
 
 ```
 /plugin                       # confirm marmo-ui is in the enabled list
-/mcp                          # confirm marmo-ui MCP is connected (green dot)
+/mcp                          # confirm the marmo-ui MCP is connected
 ```
 
 Then in chat:
 
 > List all Marmo UI components.
 
-If you see 70+ components come back, you're good. If `/mcp` shows a red dot, jump to [Troubleshooting](#troubleshooting).
+If a list of components comes back, you're good. If `/mcp` shows the server as failed, jump to [Troubleshooting](#troubleshooting).
 
 ---
 
@@ -125,13 +103,12 @@ Whenever your prompt mentions any of:
 - `@marmoui/ui`, "Marmo components", "our design system"
 - "build a form", "build a page", "build a dashboard"
 - "make this look like our app"
-- "add analytics", "track this", "PostHog" (the skill also covers analytics layering)
 
 …the `marmo-ui` skill auto-loads and walks Claude through the validated workflow:
 
-1. Check the MCP is fresh (`get_knowledge_version`).
+1. Check the knowledge version (`get_knowledge_version`).
 2. Read the rules (`get_design_guidelines`).
-3. Find the right primitive — call `get_pattern` for known layouts, otherwise `search_components` + `get_component_info`.
+3. Find the right primitive — `search_components` + `get_component_info` for every component used.
 4. Write the code.
 5. Validate with `review_generated_code` before returning.
 
@@ -152,7 +129,7 @@ The slash command runs the same workflow, but doesn't depend on Claude inferring
 You can also invoke MCP tools directly:
 
 ```
-@marmo-ui get_pattern patternId="app-shell"
+@marmo-ui list_components
 @marmo-ui search_components query="dropdown"
 @marmo-ui get_component_info componentName="Button"
 ```
@@ -168,7 +145,7 @@ Five commands ship with the plugin. **You never *have* to use them** — every c
 | Command | What it does | Plain-text equivalent |
 |---|---|---|
 | `/marmo-ui:init` | Bootstrap the project's design identity — detect brand basics from the codebase, interview for the gaps, write `DESIGN.md` | "Set up a DESIGN.md for this project" |
-| `/marmo-ui:marmo-build` | Build UI following the full MCP-backed workflow (guidelines → patterns → props → validate) | "Build a settings page with our design system" |
+| `/marmo-ui:marmo-build` | Build UI following the full MCP-backed workflow (guidelines → components → props → validate) | "Build a settings page with our design system" |
 | `/marmo-ui:override` | Set up the local `ui/` wrapper folder, then override an `@marmoui/ui` component or create a custom one | "Override DataTable with a custom default page size" / "Create a custom InvoiceCard component in our ui folder" |
 | `/marmo-ui:design-md` | Generate a portable `DESIGN.md` (brand color, type, tokens, component inventory) any AI agent can read | "Generate a design brief for this project" |
 | `/marmo-ui:prototype` | Scaffold a shareable prototype with the comments + AI-edit overlay, deploy to Netlify, return a public URL | "Spin up a shareable prototype of this flow" |
@@ -184,7 +161,7 @@ First-run setup for a product app. Scans the repo for existing tokens (CSS custo
 
 ### `/marmo-ui:marmo-build`
 
-The explicit "build this the Marmo way" command. Runs the same five-step workflow the skill uses (verify MCP freshness → read guidelines → fetch pattern or component info → write code → validate with `review_generated_code`), but guaranteed — no reliance on the skill recognizing your prompt as UI work.
+The explicit "build this the Marmo way" command. Runs the same five-step workflow the skill uses (check the knowledge version → read guidelines → look up component info → write code → validate with `review_generated_code`), but guaranteed — no reliance on the skill recognizing your prompt as UI work.
 
 ```
 /marmo-ui:marmo-build a subscribers page with an Import CSV action and a data table
@@ -205,7 +182,7 @@ See [Overriding Components](/docs/develop/overriding-components) for the full co
 
 ### `/marmo-ui:design-md`
 
-Generates the same `DESIGN.md` artifact as `/marmo-ui:init`, but sourced from the design system itself rather than an interview — brand color, typography, tokens, and the component inventory pulled live from the MCP. The portable wedge: hand the file to any agent in any editor and it generates on-brand UI without an MCP connection.
+Generates the same `DESIGN.md` artifact as `/marmo-ui:init`, but built from the local MCP's design guidelines and component list plus the tokens found in your project, rather than an interview. It includes the component inventory. Hand the file to any agent in any editor and it can generate on-brand UI from the file alone.
 
 ```
 /marmo-ui:design-md
@@ -213,7 +190,7 @@ Generates the same `DESIGN.md` artifact as `/marmo-ui:init`, but sourced from th
 
 ### `/marmo-ui:prototype`
 
-Scaffolds a shareable prototype from the prototype starter, pre-wired with the comments + AI-edit overlay (`@marmoui/prototype-overlay`), deploys it to Netlify, and returns a public URL. Reviewers sign in with Claude to leave inline comments; the owner can make AI edits in select mode.
+Scaffolds a shareable prototype from a prototype starter, pre-wired with a comments + AI-edit overlay, deploys it to Netlify, and returns a public URL. It depends on a starter template and overlay package that are not in the public repo, so it only works where you have access to them.
 
 ```
 /marmo-ui:prototype an onboarding flow with a 3-step wizard
@@ -236,20 +213,17 @@ Prefer slash commands when you want guaranteed, reproducible behavior (onboardin
 
 ## What's in the MCP — tool reference
 
-Eight tools, each focused on a specific job:
-
 | Tool | When the AI calls it | What it returns |
 |---|---|---|
-| `get_knowledge_version` | Once per session, before generating any UI | `{ gitSha, indexedAt, componentCount, patternCount, uptimeSeconds }` |
+| `get_knowledge_version` | Once per session, before generating any UI | Which knowledge build the server is running |
 | `get_design_guidelines` | Mandatory first call before writing `@marmoui/ui` code | Generation checklist, hard rules (no namespace sub-components, `PageSection` is self-closing, etc.), import conventions |
-| `list_components` | Discovery — when the AI doesn't know what exists | Names, descriptions, categories, prop counts for every component |
-| `search_components` | Discovery — when the AI knows the use case | Top 5–8 components matching a keyword (`"form"`, `"table"`, `"toast"`) |
-| `get_component_info` | **Required** before using any component for the first time in a session | Exact prop signatures, types, defaults, examples, common mistakes |
-| `get_pattern` | When the task matches a known multi-component layout | Validated copy-pasteable code for `app-shell`, `data-table-with-filters`, `form-with-validation`, `confirmation-dialog`, `dialogs-for-other-actions`, `posthog-tracking` |
-| `review_generated_code` | **Mandatory** on every piece of code before returning to the user | `{ valid, errors[], warnings[], suggestedFixes[] }` against live prop signatures |
-| `validate_component_usage` | When validating user-provided or existing code (not freshly generated) | `{ valid, issues[] }` |
+| `list_components` | Discovery — when the AI doesn't know what exists | Every component with a short description |
+| `search_components` | Discovery — when the AI knows the use case | Components matching a keyword (`"form"`, `"table"`, `"toast"`) |
+| `get_component_info` | **Required** before using any component for the first time in a session | Prop signatures, types, defaults, examples, common mistakes |
+| `review_generated_code` | **Mandatory** on every piece of code before returning to the user | Errors and warnings checked against the component APIs |
+| `validate_component_usage` | When validating user-provided or existing code (not freshly generated) | Issues found in the code |
 
-The tool descriptions are what tells Claude *when* to use each tool — they're tuned in the MCP server (`apps/design-system-mcp/src/tools/index.ts`).
+Composition patterns are not part of the free local server. `get_pattern` is registered but answers "not available"; the skill does not call it. For full pages, the agent looks up `SidebarProvider`, `SidebarPanel`, and `PageSection` and follows the [Layout](/docs/components/layout) docs.
 
 ---
 
@@ -257,84 +231,40 @@ The tool descriptions are what tells Claude *when* to use each tool — they're 
 
 After `/plugin install`, you have:
 
-| Item | Location | Purpose |
-|---|---|---|
-| The `marmo-ui` skill | Auto-loaded in every Claude Code session | Walks the AI through the validated workflow |
-| Five `/marmo-ui:*` slash commands | Always available | `init`, `marmo-build`, `override`, `design-md`, `prototype` — see [command reference](#slash-commands) |
-| The `marmo-ui` MCP server connection | `mcp_servers` registry | Streams design-system knowledge to Claude |
-| `marmo_mcp_token` | OS keychain (sensitive) | Authenticates with the hosted MCP |
-| `mcp_url` (optional override) | OS keychain | Points the plugin at a fork or local server |
+| Item | Purpose |
+|---|---|
+| The `marmo-ui` skill | Walks the AI through the validated workflow |
+| Five `/marmo-ui:*` slash commands | `init`, `marmo-build`, `override`, `design-md`, `prototype` — see [command reference](#slash-commands) |
+| The `marmo-ui` MCP server entry | Starts `npx -y marmoui@latest mcp` as a local stdio process |
 
-You don't see any of this on disk — there are no per-repo `.mcp.json` or `.env` files to commit.
+There is no token and no setting to fill in. You don't need a per-repo `.mcp.json`.
 
 ---
 
 ## Updating
 
-Updates are automatic. The plugin uses **git-SHA versioning**, which means every commit to `mahmoudilyan/marmoui` is a new version. Claude Code re-checks the marketplace on a schedule, and you'll be prompted to update when a new SHA lands.
-
-Manual update:
+The plugin uses **git-SHA versioning**, which means every commit to `mahmoudilyan/marmoui` is a new plugin version. To update:
 
 ```
+/plugin marketplace update marmoui-plugins
 /plugin update marmo-ui@marmoui-plugins
 ```
 
-This re-pulls the plugin from the marketplace; your token stays in the keychain across updates.
-
----
-
-## Configuration
-
-The plugin exposes two config values via Claude Code's `userConfig`:
-
-| Key | Required | Default | Notes |
-|---|---|---|---|
-| `marmo_mcp_token` | yes | — | Sensitive (`sensitive: true`). Stored in OS keychain. |
-| `mcp_url` | no | `https://mcp.marmoui.com/mcp` | Override only when running against a fork or local MCP. |
-
-### Changing the token or URL
-
-There's no built-in `reconfigure` flow yet. Two options:
-
-**Option A — uninstall + reinstall (re-prompts for both values):**
-
-```
-/plugin uninstall marmo-ui@marmoui-plugins
-/plugin install marmo-ui@marmoui-plugins
-```
-
-**Option B — one-paste with new values:**
-
-```bash
-CLAUDE_PLUGIN_OPTION_MARMO_MCP_TOKEN=<new-token> \
-CLAUDE_PLUGIN_OPTION_MCP_URL=<new-url> \
-  claude plugin install marmo-ui@marmoui-plugins --force
-```
-
-Either way the previous keychain entry is overwritten.
+Component knowledge is separate from the plugin. It ships inside the `marmoui` npm package and updates when that package is published. The plugin runs `marmoui@latest`, so a new server start picks up the newest published version.
 
 ---
 
 ## Troubleshooting
 
-### MCP not connected (red dot in `/mcp`)
+### MCP not connected in `/mcp`
 
-**Most common cause:** wrong or expired token. Reinstall to re-prompt:
+Run the server by hand to see the error:
 
+```bash
+npx -y marmoui@latest mcp
 ```
-/plugin uninstall marmo-ui@marmoui-plugins
-/plugin install marmo-ui@marmoui-plugins
-```
 
-If reinstall doesn't fix it, the issue is server-side. Surface the error to the design-system team.
-
-### "SDK auth failed: HTTP 404 / Invalid OAuth error response"
-
-This means the MCP server returned an HTML 404 instead of a JSON response — typically because the server's `TEAM_API_KEY` env var is unset or empty, so requests fall through to the docs site's 404 page. Server-side issue; ping the design-system team.
-
-### "401 Unauthorized" on tool calls
-
-Your token doesn't match the server's `TEAM_API_KEY`. The team rotated the token, or you pasted the wrong value. Reinstall the plugin and paste the current team token.
+Common causes: Node older than 18, no network access on the first start, or an npm registry that is blocked or mirrored without the `marmoui` package.
 
 ### "Tool not found: mcp__marmo-ui__*"
 
@@ -342,79 +272,59 @@ The plugin isn't enabled in this session. Run `/plugin` and confirm `marmo-ui` i
 
 ### Stale component data
 
-The MCP indexes from `main`. If you don't see a component you just merged, it hasn't redeployed yet (~2 min after merge). You can confirm by calling:
+Knowledge updates when the `marmoui` npm package updates, not on every merge to the repo. Restart Claude Code so the server starts again with the latest package, then check what it is running:
 
 ```
 @marmo-ui get_knowledge_version
 ```
 
-Compare `gitSha` to the latest commit on `main`. If they don't match, wait or check the deploy workflow on GitHub.
+If a component you need is newer than the published knowledge, the agent can read the types from the installed `@marmoui/ui` package in `node_modules`.
+
+### `get_pattern` says "not available"
+
+That is expected. Composition patterns are not part of the free local server.
 
 ### Two `marmo-ui` MCP entries showing in `/mcp`
 
-You probably installed the plugin **and** also have the design-system contributor manual setup (`.mcp.json` + `MARMO_MCP_TOKEN` env var) active. They both register a server named `marmo-ui` — Claude Code can pick the wrong one. Pick one path:
-
-- **Product engineers:** keep the plugin, remove `MARMO_MCP_TOKEN` from your shell.
-- **Design-system contributors:** uninstall the plugin, keep the manual setup.
+You probably installed the plugin **and** ran `npx marmoui init` in the same project, which wrote a `.mcp.json` entry with the same name. Both start the same local server, so either works; remove one to avoid the duplicate.
 
 ---
 
 ## Cursor users
 
-Cursor doesn't support Claude Code plugins, but it does support the same MCP server. Add a per-user MCP config at `~/.cursor/mcp.json`:
+Cursor doesn't support Claude Code plugins, but it runs the same MCP server. Run `npx marmoui init`, or add this to `.cursor/mcp.json` in your project (or `~/.cursor/mcp.json` globally):
 
 ```json
 {
   "mcpServers": {
     "marmo-ui": {
-      "url": "https://mcp.marmoui.com/mcp",
-      "headers": {
-        "Authorization": "Bearer YOUR_TEAM_API_KEY"
-      }
+      "command": "npx",
+      "args": ["-y", "marmoui@latest", "mcp"]
     }
   }
 }
 ```
 
-Replace `YOUR_TEAM_API_KEY` with the team token. Restart Cursor.
-
-The skill and slash command are Claude-Code-only, but the MCP tools (`get_component_info`, `get_pattern`, `review_generated_code`, etc.) work the same way in Cursor — just call them directly or let Cursor's agent use them.
+Restart Cursor. The skill and slash commands are Claude-Code-only, but the MCP tools (`get_component_info`, `review_generated_code`, etc.) work the same way in Cursor.
 
 ---
 
 ## Other MCP clients (Cline, Continue, Zed, …)
 
-The server speaks standard MCP over Streamable HTTP. Configure your client with:
+The server speaks standard MCP over stdio. Configure your client to start:
 
 ```
-URL:    https://mcp.marmoui.com/mcp
-Header: Authorization: Bearer <team-token>
+command: npx
+args:    -y marmoui@latest mcp
 ```
-
-No client-specific tweaks required.
-
----
-
-## For design-system contributors (manual setup)
-
-If you're working *inside* `mahmoudilyan/marmoui` and changing the MCP itself, use the project-scoped config rather than the plugin:
-
-```bash
-echo 'export MARMO_MCP_TOKEN="<paste-token>"' >> ~/.zshrc
-source ~/.zshrc
-```
-
-The repo-root `.mcp.json` interpolates this env var. **Don't run this *and* the plugin** — they declare the same server name and Claude Code may pick the wrong one.
-
-The MCP server source lives in a private repository; you only ever connect to the hosted instance.
 
 ---
 
 ## How knowledge stays fresh
 
-Every merge to `main` in this repo flows to the hosted MCP automatically: CI rebuilds the MCP image (which pulls the latest public docs — `component-props.json`, component MDX, `@marmoui/ui` exports — plus the private patterns knowledge) and redeploys it. The MCP rebuilds its index on startup.
+The MCP's knowledge is built from the public docs in this repo — `component-props.json`, the component MDX, and the `@marmoui/ui` exports — and is bundled into the `marmoui` npm package. It updates when a new version of that package is published.
 
-The pre-commit hook (`.husky/pre-commit`) keeps `component-props.json` in sync with component source, so the index never drifts from the real props.
+The pre-commit hook (`.husky/pre-commit`) keeps `component-props.json` in sync with component source, so the docs don't drift from the real props.
 
 For details on the authoring schema (frontmatter, required sections, cross-reference tables), see [CONTRIBUTING-MDX.md](https://github.com/mahmoudilyan/marmoui/blob/main/apps/design-system-docs/CONTRIBUTING-MDX.md).
 
@@ -422,27 +332,22 @@ For details on the authoring schema (frontmatter, required sections, cross-refer
 
 ## Privacy & data flow
 
-- **What leaves your machine?** Tool call arguments (component name, pattern id, code snippets you ask Claude to validate). The MCP server logs the tool name, request id, and duration — not the raw argument bodies.
-- **What's stored?** Nothing user-identifying. The hosted MCP is stateless; restarts wipe everything but the indexed knowledge.
-- **Where's the token?** OS keychain only. Never in logs, never on disk, never in git.
-- **Network egress?** Your client → the hosted MCP over HTTPS. The MCP itself doesn't contact third parties during a tool call.
-
-If your team has stricter data-residency requirements, the same MCP can run inside your network — point `mcp_url` at your hosted instance.
+- **What leaves your machine?** Tool calls go to a local process over stdio. `npx` contacts the npm registry to download the `marmoui` package.
+- **Credentials?** None. There is no account and no token.
+- **Your code?** `review_generated_code` and `validate_component_usage` run in the local process.
 
 ---
 
 ## Reporting issues
 
 - **Plugin / install issue:** open an issue on `mahmoudilyan/marmoui` with the label `claude-plugin`.
-- **Wrong / hallucinated component data:** open an issue with the label `mcp-bug` and the offending tool call (the request id from the trace is enough to find it in server logs).
+- **Wrong component data:** open an issue with the label `mcp-bug` and the tool call that returned it.
 - **MDX content gap (component missing a "When to use" or cross-ref):** open an issue with the label `mdx-audit` and link to the relevant `content/components/*.mdx`.
 
 ---
 
 ## Related
 
-- [`apps/design-system-mcp/SETUP.md`](https://github.com/mahmoudilyan/marmoui/blob/main/apps/design-system-mcp/SETUP.md) — operator guide for running the MCP locally and the technical reference for env vars / deployment.
-- [`apps/design-system-mcp/README.md`](https://github.com/mahmoudilyan/marmoui/blob/main/apps/design-system-mcp/README.md) — what the MCP is for, how indexing works.
+- [Install the agent](/docs/introduction/install-agent) — setup for every client.
 - [`tools/claude-plugin/README.md`](https://github.com/mahmoudilyan/marmoui/blob/main/tools/claude-plugin/README.md) — internals for plugin authors and how to ship updates.
-- [Patterns catalog](/patterns) — the patterns the AI fetches via `get_pattern`.
-- [`CONTRIBUTING-MDX.md`](https://github.com/mahmoudilyan/marmoui/blob/main/apps/design-system-docs/CONTRIBUTING-MDX.md) — authoring guide for the MDX content the MCP indexes.
+- [`CONTRIBUTING-MDX.md`](https://github.com/mahmoudilyan/marmoui/blob/main/apps/design-system-docs/CONTRIBUTING-MDX.md) — authoring guide for the MDX content the MCP knowledge is built from.

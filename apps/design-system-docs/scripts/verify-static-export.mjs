@@ -83,6 +83,7 @@ for (const f of files) {
 const required = [
 	'index.html',
 	'pricing.html',
+	'services.html',
 	'components.html',
 	'connect.html',
 	'blog.html',

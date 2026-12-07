@@ -40,7 +40,7 @@ const scenarios: Scenario[] = [
 			{ text: '.' },
 		],
 		steps: [
-			'get_pattern("dashboard-tiles")',
+			'search_components("dashboard")',
 			'get_component_info("Card", "ChartContainer", "DataTable")',
 			'review_generated_code ✓ 0 errors',
 		],
@@ -59,7 +59,7 @@ const scenarios: Scenario[] = [
 			{ text: '.' },
 		],
 		steps: [
-			'get_pattern("form-with-validation")',
+			'search_components("form")',
 			'get_component_info("Field", "Input", "Button")',
 			'review_generated_code ✓ 0 errors',
 		],
@@ -78,7 +78,7 @@ const scenarios: Scenario[] = [
 			{ text: '.' },
 		],
 		steps: [
-			'get_pattern("app-shell")',
+			'search_components("sidebar")',
 			'get_component_info("SidebarProvider", "PageSection")',
 			'review_generated_code ✓ 0 errors',
 		],
@@ -481,7 +481,7 @@ export function AgentDemo() {
 				</div>
 
 				<p className="mt-6 text-center text-sm text-ink-light">
-					Real workflow: your agent asks the Marmo MCP for live component APIs and patterns,
+					Real workflow: your agent asks the local Marmo MCP for real component APIs,
 					composes, and validates with{' '}
 					<code className="rounded bg-panel px-1.5 py-0.5 font-mono text-[12px] text-ink">
 						review_generated_code

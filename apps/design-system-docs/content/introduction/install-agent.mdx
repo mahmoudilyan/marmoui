@@ -1,6 +1,6 @@
 ---
 title: Install the agent
-description: Connect Claude Code, Codex, Cursor, or Gemini CLI to the Marmo MCP — one config block and your agent starts designing with real components.
+description: Connect Claude Code, Codex, Cursor, or Gemini CLI to the Marmo MCP. It runs locally, is free, and needs no account. One command and your agent builds with real components.
 category: Introduction
 status: stable
 keywords:
@@ -13,12 +13,14 @@ keywords:
   - gemini
   - windsurf
   - setup
-lastUpdated: 2026-07-05
+lastUpdated: 2026-12-07
 ---
 
 # Install the agent
 
-Marmo doesn't ship its own AI. It upgrades the agent you already use: connect it and it reads live component APIs, composition patterns, and generation rules instead of guessing.
+Marmo doesn't ship its own AI. It upgrades the agent you already use: connect it and it reads real component APIs and generation rules instead of guessing.
+
+The Marmo MCP is a local server. Your agent starts it on your machine with `npx -y marmoui@latest mcp` and talks to it over stdio. It is free and needs no account and no token. You need Node 18 or newer.
 
 ## 1. One command
 
@@ -26,9 +28,9 @@ Marmo doesn't ship its own AI. It upgrades the agent you already use: connect it
 npx marmoui init
 ```
 
-Writes the config for every detected client — Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`), VS Code (`.vscode/mcp.json`), Gemini CLI (`.gemini/settings.json`) — merging into existing files without touching anything else. `--global` adds user-level configs (Windsurf); No account and no token are needed.
+Writes the config for every detected client — Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`), VS Code (`.vscode/mcp.json`), Gemini CLI (`.gemini/settings.json`) — merging into existing files without touching anything else. `--global` adds user-level configs (Windsurf). No account and no token are needed.
 
-**On Claude Code, install the plugin instead** — it bundles the MCP connection *plus* the `marmo-ui` skill and `/marmo-ui:*` commands (`init`, `design-md`, `build`) that enforce the find → generate → validate workflow:
+**On Claude Code, install the plugin instead** — it starts the same local MCP server *plus* the `marmo-ui` skill and `/marmo-ui:*` commands (`init`, `design-md`, `marmo-build`, `override`, `prototype`) that enforce the find → generate → validate workflow:
 
 ```
 /plugin marketplace add mahmoudilyan/marmoui
@@ -45,7 +47,8 @@ Prefer to wire it yourself? Add this server entry:
 {
 	"mcpServers": {
 		"marmo-ui": {
-			"url": "https://mcp.marmoui.com/mcp"
+			"command": "npx",
+			"args": ["-y", "marmoui@latest", "mcp"]
 		}
 	}
 }
@@ -54,7 +57,7 @@ Prefer to wire it yourself? Add this server entry:
 ### Claude Code
 
 ```bash
-claude mcp add --transport http marmo-ui https://mcp.marmoui.com/mcp
+claude mcp add marmo-ui -- npx -y marmoui@latest mcp
 ```
 
 ### Cursor
@@ -64,39 +67,34 @@ Add the JSON block above to `.cursor/mcp.json` in your project (or `~/.cursor/mc
 ### Codex
 
 ```bash
-codex mcp add marmo-ui --url https://mcp.marmoui.com/mcp
+codex mcp add marmo-ui -- npx -y marmoui@latest mcp
 ```
 
 ### Gemini CLI
 
-```bash
-gemini mcp add marmo-ui https://mcp.marmoui.com/mcp
-```
+Add the JSON block above to `.gemini/settings.json` in your project (or `~/.gemini/settings.json` globally).
 
 ### Windsurf
 
 Add the JSON block above to `~/.codeium/windsurf/mcp_config.json`.
 
-### Any platform (npx)
+### Any other client
 
-Client only speaks stdio, or you want one command that works everywhere? Bridge with [`mcp-remote`](https://www.npmjs.com/package/mcp-remote):
+Any MCP client that can start a stdio server works. Give it the command `npx` with the arguments `-y marmoui@latest mcp`.
 
-```bash
-npx -y mcp-remote https://mcp.marmoui.com/mcp
-```
+## What the server provides
 
-As an MCP server entry:
+| Tool | What it does |
+|---|---|
+| `get_knowledge_version` | Reports which knowledge build the server is running |
+| `get_design_guidelines` | Import rules, tokens, icon conventions, generation checklist |
+| `list_components` | Every component with a short description |
+| `search_components` | Components matching a keyword |
+| `get_component_info` | Props, types, defaults, examples, and common mistakes for one component |
+| `review_generated_code` | Checks generated code for wrong imports and invented props |
+| `validate_component_usage` | Checks existing code against the component APIs |
 
-```json
-{
-	"mcpServers": {
-		"marmo-ui": {
-			"command": "npx",
-			"args": ["-y", "mcp-remote", "https://mcp.marmoui.com/mcp"]
-		}
-	}
-}
-```
+Composition patterns are not part of the free local server. `get_pattern` is registered but answers "not available".
 
 ## 3. Install the package
 
@@ -113,7 +111,7 @@ import '@marmoui/ui/style.css';
 
 ## 4. (Claude Code) install the plugin
 
-The plugin adds the `marmo-ui` skill and `/marmoui:*` slash commands, and wires the required generation workflow (find the right primitive → generate → validate) so you don't have to prompt it manually:
+The plugin adds the `marmo-ui` skill and `/marmo-ui:*` slash commands, and wires the required generation workflow (find the right primitive → generate → validate) so you don't have to prompt it manually:
 
 ```
 /plugin marketplace add mahmoudilyan/marmoui
@@ -132,12 +130,11 @@ The agent looks up real props via the MCP, composes `@marmoui/ui` components, an
 
 By default agents generate with the stock Marmo look. To get your own brand, add a [`DESIGN.md`](/docs/tools/design-md) (brand color, type, tokens, component overrides) to your repo; agents working in the repo read it directly. No `DESIGN.md` yet? Run `/marmo-ui:init` — it detects your existing tokens or interviews you for the basics (layout, primary color, fonts) and writes one.
 
-Hosted, account-based brand delivery (personal tokens) is not available right now; paid offerings are being reworked. See [pricing](/pricing).
-
 ## Troubleshooting
 
 - **Agent doesn't see the tools** — restart the client after editing MCP config; check the server list (`claude mcp list`, Cursor MCP settings).
-- **Stale knowledge** — the MCP re-indexes on deploy. Ask the agent to call `get_knowledge_version`; if the `gitSha` looks old, retry in a minute.
+- **Server doesn't start** — check `node --version` (18+) and run `npx -y marmoui@latest mcp` in a terminal to see the error. The first start downloads the package from npm.
+- **Stale knowledge** — knowledge ships inside the `marmoui` npm package and updates when the package updates. Restart the client so `marmoui@latest` is fetched again, then ask the agent to call `get_knowledge_version`.
 - **Wrong imports in output** — make sure the agent used the MCP (the plugin enforces this on Claude Code). Imports must come from `@marmoui/ui`, never `@chakra-ui/react` or `@radix-ui/*`.
 
 ## Next

@@ -31,7 +31,7 @@ const workflowItems = [
 	{
 		id: 'connect',
 		title: 'Connect with one command',
-		body: 'Run npx marmoui init. It wires Claude Code, Codex, Cursor, Gemini CLI — whatever you use. From that moment your agent reads live component APIs, patterns, and generation rules instead of guessing from training data.',
+		body: 'Run npx marmoui init. It wires Claude Code, Codex, Cursor, Gemini CLI — whatever you use. From that moment your agent reads real component APIs and generation rules from a local MCP server instead of guessing from training data.',
 	},
 	{
 		id: 'generate',
@@ -358,7 +358,7 @@ function StyleSection() {
 					</div>
 					<p className="max-w-lg font-['Plus_Jakarta_Sans',sans-serif] text-[18px] text-ink-light tracking-[-0.36px] leading-[1.5] md:pt-12">
 						AI slop happens when a model improvises styling. Marmo removes the improvisation: your
-						agent reads tokens and patterns from one source and every screen comes out consistent.
+						agent reads tokens and component APIs from one source and every screen comes out consistent.
 					</p>
 				</div>
 				<div className="grid gap-6 md:grid-cols-3">
@@ -570,7 +570,7 @@ function PricingSection() {
 const faqItems = [
 	{
 		q: 'What is Marmo?',
-		a: 'An open-source React design system (@marmoui/ui) plus a hosted MCP server. The components are what your app ships; the MCP is what makes your AI agent good at using them — live props, composition patterns, and generation rules instead of guesses.',
+		a: 'An open-source React design system (@marmoui/ui) plus a free MCP server that runs locally on your machine, with no account and no token. The components are what your app ships; the MCP is what makes your AI agent good at using them — real props and generation rules instead of guesses.',
 	},
 	{
 		q: 'Which AI tools does it work with?',
@@ -578,7 +578,7 @@ const faqItems = [
 	},
 	{
 		q: 'How is this different from asking an agent to build UI from scratch?',
-		a: 'An unassisted agent improvises: invented props, mismatched spacing, template-shaped pages. With Marmo connected, it reads real component APIs and validated patterns, and its output is checked before it reports done. Same agent, dramatically better screens.',
+		a: 'An unassisted agent improvises: invented props, mismatched spacing, template-shaped pages. With Marmo connected, it reads real component APIs and generation rules, and its output is checked before it reports done. Same agent, dramatically better screens.',
 	},
 	{
 		q: 'What does “no AI slop” actually mean here?',
