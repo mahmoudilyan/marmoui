@@ -1,7 +1,7 @@
 {
 	"name": "marmoui",
-	"version": "0.1.0",
-	"description": "Set up Marmo UI for your AI agent \u2014 one command connects Claude Code, Codex, Cursor, Gemini CLI, Windsurf, and more.",
+	"version": "0.2.0",
+	"description": "Set up Marmo UI for your AI agent — one command connects Claude Code, Codex, Cursor, Gemini CLI, Windsurf, and more.",
 	"license": "MIT",
 	"mcpName": "io.github.mahmoudilyan/marmo-ui",
 	"bin": {
