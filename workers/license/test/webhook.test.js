@@ -249,3 +249,20 @@ test('license email: default Action snippet uses the same slug as the site and d
   const msg = buildLicenseEmail({ key: 'MARMO-x.y', plan: 'pro', org: 'acme', exp: null });
   assert.ok(`${msg.text}${msg.html}`.includes('uses: mahmoudilyan/marmo-drift-action@v1'));
 });
+
+test('webhook: without RESEND_API_KEY it still copies metadata and acks Stripe with 200', async () => {
+  const session = checkoutSession({});
+  const { metadataWrites, sent } = stripeAndResend(session);
+  const saved = env.RESEND_API_KEY;
+  delete env.RESEND_API_KEY;
+  try {
+    const body = event('checkout.session.completed', { id: session.id, payment_status: 'paid' });
+    const res = await post(body, signWebhook(body));
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { received: true, handled: true, emailed: false, reason: 'email not configured' });
+    assert.equal(metadataWrites.length, 1);
+    assert.equal(sent.length, 0);
+  } finally {
+    env.RESEND_API_KEY = saved;
+  }
+});

@@ -422,6 +422,12 @@ async function onCheckoutCompleted(env, eventSession) {
     (session.customer_details && session.customer_details.email) ||
     (session.customer && typeof session.customer === 'object' && session.customer.email) ||
     session.customer_email;
+  // Without a mail provider the buyer still gets the key on /claim, so ack
+  // Stripe instead of failing (a 5xx makes Stripe retry for days).
+  if (!env.RESEND_API_KEY) {
+    console.warn('license email skipped: RESEND_API_KEY is not set');
+    return json(200, { received: true, handled: true, emailed: false, reason: 'email not configured' });
+  }
   if (to) {
     const msg = buildLicenseEmail(licenseResponse(key, payload), { actionRef: env.ACTION_REF || undefined });
     await sendEmail(env, { to, ...msg, idempotencyKey: `marmo-license/${session.id}` });
