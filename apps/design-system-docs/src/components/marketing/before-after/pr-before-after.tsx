@@ -1,9 +1,17 @@
-import { Badge } from '@marmoui/ui';
+'use client';
+
+import * as React from 'react';
+import { Badge, SegmentedControl } from '@marmoui/ui';
 import { MdCancel, MdChatBubbleOutline, MdPushPin, MdWarningAmber } from 'react-icons/md';
 import { cn } from '@/lib/utils';
 import { EXAMPLE_PR_COMMENT } from '@/app/(marketing)/drift/example-pr-comment';
 import { REVIEW_NITS } from './drift-examples';
-import { Caption, Chip, HighlightedCode, Pane } from './shared';
+import { Caption, Chip, HighlightedCode, Pane, type Side } from './shared';
+
+const SIDE_ITEMS = [
+	{ value: 'before', label: 'Without Marmo' },
+	{ value: 'after', label: 'With Marmo' },
+];
 
 type Annotation = { file: string; line: string; rule: string; value: string; suggestion: string };
 
@@ -49,14 +57,30 @@ const comment = parseComment(EXAMPLE_PR_COMMENT);
  * A pull-request review without Marmo (a person leaving the same nits again)
  * next to the same review with Drift Gate (a failing check, line
  * annotations and one sticky comment that counts only new drift).
+ *
+ * Below md a Without | With switch shows one pane at a time instead of two
+ * long stacked panes; from md up both sit side by side.
  */
 export function PRBeforeAfter({ className, annotations = 3 }: { className?: string; annotations?: number }) {
 	const shown = comment.rows.slice(0, annotations);
+	const [side, setSide] = React.useState<Side>('before');
 	return (
 		<div className={cn('w-full', className)}>
+			<div className="mb-4 md:hidden" role="group" aria-label="Show the review without or with Marmo">
+				<SegmentedControl
+					items={SIDE_ITEMS}
+					value={side}
+					onValueChange={v => {
+						// Radix ToggleGroup emits '' when the active item is clicked again.
+						if (v === 'before' || v === 'after') setSide(v);
+					}}
+					className="bg-bg"
+				/>
+			</div>
 			<div className="grid items-start gap-4 md:grid-cols-2 md:gap-6">
 				<Pane
 					side="before"
+					className={cn(side !== 'before' && 'hidden md:flex')}
 					title="Without Marmo: you review every pixel"
 					meta={<span className="text-xs font-medium text-ink-destructive">Changes requested</span>}
 				>
@@ -92,6 +116,7 @@ export function PRBeforeAfter({ className, annotations = 3 }: { className?: stri
 
 				<Pane
 					side="after"
+					className={cn(side !== 'after' && 'hidden md:flex')}
 					title="With Marmo: Drift Gate checks the PR"
 					meta={<span className="text-xs font-medium text-ink-light">You review the logic</span>}
 				>

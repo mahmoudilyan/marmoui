@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { BILLING_SCAN, SNIPPET, SNIPPET_HOOK_LINE, SNIPPET_SCAN } from './drift-examples';
 import { DriftedBillingScreen } from './drifted-screen';
 import { MarmoBillingScreen } from './marmo-screen';
-import { FindingsChip, HighlightedCode, SideLabel, type Side } from './shared';
+import { FindingsChip, HighlightedCode, SideLabel, segmentedClass, type Side } from './shared';
 
 const ITEMS = [
 	{ value: 'before', label: 'Before' },
@@ -54,7 +54,7 @@ export function BeforeAfterToggle({
 							// Radix ToggleGroup emits '' when the active item is clicked again.
 							if (v === 'before' || v === 'after') setSide(v);
 						}}
-						className="bg-bg"
+						className={segmentedClass}
 					/>
 				</div>
 				<FindingsChip side={side} count={0} label={side === 'before' ? beforeCount : afterCount} />

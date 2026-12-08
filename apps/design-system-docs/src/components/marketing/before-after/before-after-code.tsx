@@ -1,5 +1,7 @@
 'use client';
 
+import * as React from 'react';
+import { SegmentedControl } from '@marmoui/ui';
 import { cn } from '@/lib/utils';
 import { CodePanel } from '@/components/marketing/code-panel';
 import {
@@ -10,13 +12,33 @@ import {
 	PRICING_CARD_FILE,
 	PRICING_CARD_SCAN,
 } from './drift-examples';
-import { Caption, Chip, FindingsChip, HighlightedCode, ScoreChip, SideLabel, stripMarks } from './shared';
+import {
+	Caption,
+	Chip,
+	FindingsChip,
+	HighlightedCode,
+	ScoreChip,
+	SideLabel,
+	segmentedClass,
+	stripMarks,
+	type Side,
+} from './shared';
+
+const SIDE_ITEMS = [
+	{ value: 'before', label: 'Without Marmo' },
+	{ value: 'after', label: 'With Marmo' },
+];
 
 /**
  * The agent's code before (drift underlined) and after (tokens and
  * components highlighted), with the DRIFT.md rows that flagged it and,
  * optionally, the hook text the agent sees in Claude Code.
  * All of it is real 0.3.0 output on the sloppy-app test fixture.
+ *
+ * Below md the two files would stack into one very long column, so a
+ * Without | With switch shows one at a time; from md up both sit side by
+ * side and the switch is hidden. The code is never wiped or clipped: lines
+ * do not align between the two files.
  */
 export function BeforeAfterCode({
 	className,
@@ -29,10 +51,22 @@ export function BeforeAfterCode({
 	showCaption?: boolean;
 }) {
 	const { before, after } = PRICING_CARD_SCAN;
+	const [side, setSide] = React.useState<Side>('before');
 	return (
 		<div className={cn('w-full', className)}>
+			<div className="mb-4 md:hidden" role="group" aria-label="Show the file without or with Marmo">
+				<SegmentedControl
+					items={SIDE_ITEMS}
+					value={side}
+					onValueChange={v => {
+						// Radix ToggleGroup emits '' when the active item is clicked again.
+						if (v === 'before' || v === 'after') setSide(v);
+					}}
+					className={segmentedClass}
+				/>
+			</div>
 			<div className="grid gap-4 md:grid-cols-2 md:gap-6">
-				<div className="min-w-0">
+				<div className={cn('min-w-0', side !== 'before' && 'hidden md:block')}>
 					<div className="mb-2 flex flex-wrap items-center justify-between gap-2">
 						<SideLabel side="before">Without Marmo: what the agent wrote</SideLabel>
 						<span className="flex gap-1.5">
@@ -44,7 +78,7 @@ export function BeforeAfterCode({
 						<HighlightedCode side="before" code={PRICING_CARD_BEFORE} />
 					</CodePanel>
 				</div>
-				<div className="min-w-0">
+				<div className={cn('min-w-0', side !== 'after' && 'hidden md:block')}>
 					<div className="mb-2 flex flex-wrap items-center justify-between gap-2">
 						<SideLabel side="after">With Marmo: fixed from DRIFT.md</SideLabel>
 						<span className="flex gap-1.5">
@@ -127,7 +161,8 @@ export function BeforeAfterCode({
 					</div>
 				</div>
 				{showHook && (
-					<div className="min-w-0">
+					// The hook text repeats DRIFT.md's rows; on phones it stays out of the long column.
+					<div className="hidden min-w-0 md:block">
 						<p className="mb-2 text-xs font-semibold text-ink-dark">What the agent sees in Claude Code</p>
 						<CodePanel
 							label="marmoui hook · exit 2"
