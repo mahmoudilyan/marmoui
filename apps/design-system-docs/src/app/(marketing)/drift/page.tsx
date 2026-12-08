@@ -317,7 +317,7 @@ export default function DriftPage() {
 						Left: a billing card the way an agent ships it when nothing checks. Right: the same card on
 						the design system. Each number is a finding and the fix the scanner suggests.
 					</p>
-					<BeforeAfterUI className="mt-8" />
+					<BeforeAfterUI className="mt-8" layout="slider" />
 				</section>
 
 				{/* What it catches */}

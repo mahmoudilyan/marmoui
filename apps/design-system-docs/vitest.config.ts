@@ -38,6 +38,8 @@ export default defineConfig({
 				},
 			},
 			{
+				// Same `@/` alias as tsconfig, so unit tests can import components.
+				resolve: { alias: { '@': path.join(dirname, 'src') } },
 				test: {
 					name: 'unit',
 					include: ['src/**/__tests__/**/*.test.ts', 'src/**/__tests__/**/*.test.tsx'],

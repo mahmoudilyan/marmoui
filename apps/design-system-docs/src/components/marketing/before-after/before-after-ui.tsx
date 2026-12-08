@@ -6,6 +6,7 @@ import { BILLING_FINDINGS, BILLING_SCAN } from './drift-examples';
 import { DriftedBillingScreen } from './drifted-screen';
 import { MarmoBillingScreen } from './marmo-screen';
 import { Caption, Chip, FindingsChip, Marker, Pane } from './shared';
+import { SliderUI } from './slider-ui';
 
 /**
  * A strip of the design system the rest of the app already uses (real
@@ -47,8 +48,15 @@ export function BeforeAfterUI({
 	className,
 	showLegend = true,
 	showCaption = true,
+	layout = 'side-by-side',
 }: {
 	className?: string;
+	/**
+	 * `side-by-side`: two panes (stacked on mobile). `slider`: one frame with
+	 * a draggable divider (SliderUI); the before side keeps its markers, so
+	 * the legend still maps to the picture.
+	 */
+	layout?: 'side-by-side' | 'slider';
 	/** Numbered list of what changed, under the screens. */
 	showLegend?: boolean;
 	/** Source note under the legend. */
@@ -57,36 +65,40 @@ export function BeforeAfterUI({
 	return (
 		<div className={cn('w-full', className)}>
 			<SystemStrip />
-			<div className="grid items-start gap-4 md:grid-cols-2 md:gap-6">
-				<Pane
-					side="before"
-					title="Without Marmo: the agent's new Billing card"
-					meta={<FindingsChip side="before" count={BILLING_SCAN.findings} />}
-					bodyClassName="bg-bg p-4 sm:p-6"
-				>
-					<p className="sr-only">
-						A billing card with design drift: four different button styles, a hardcoded blue,
-						off-scale padding, mismatched corner radii and an unstyled text field.
-					</p>
-					<div inert>
-						<DriftedBillingScreen />
-					</div>
-				</Pane>
-				<Pane
-					side="after"
-					title="With Marmo: same card, your components"
-					meta={<FindingsChip side="after" count={0} />}
-					bodyClassName="bg-bg p-4 sm:p-6"
-				>
-					<p className="sr-only">
-						The same billing card built with the design system: one Button component in three
-						variants, theme colors, spacing from the scale, one radius and a labelled Input.
-					</p>
-					<div inert>
-						<MarmoBillingScreen />
-					</div>
-				</Pane>
-			</div>
+			{layout === 'slider' ? (
+				<SliderUI className="mx-auto max-w-3xl" />
+			) : (
+				<div className="grid items-start gap-4 md:grid-cols-2 md:gap-6">
+					<Pane
+						side="before"
+						title="Without Marmo: the agent's new Billing card"
+						meta={<FindingsChip side="before" count={BILLING_SCAN.findings} />}
+						bodyClassName="bg-bg p-4 sm:p-6"
+					>
+						<p className="sr-only">
+							A billing card with design drift: four different button styles, a hardcoded blue,
+							off-scale padding, mismatched corner radii and an unstyled text field.
+						</p>
+						<div inert>
+							<DriftedBillingScreen />
+						</div>
+					</Pane>
+					<Pane
+						side="after"
+						title="With Marmo: same card, your components"
+						meta={<FindingsChip side="after" count={0} />}
+						bodyClassName="bg-bg p-4 sm:p-6"
+					>
+						<p className="sr-only">
+							The same billing card built with the design system: one Button component in three
+							variants, theme colors, spacing from the scale, one radius and a labelled Input.
+						</p>
+						<div inert>
+							<MarmoBillingScreen />
+						</div>
+					</Pane>
+				</div>
+			)}
 
 			{showLegend && (
 				<ol className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="What changed">
