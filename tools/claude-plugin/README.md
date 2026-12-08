@@ -18,7 +18,7 @@ mahmoudilyan/marmoui/                          # this monorepo (= the marketplac
             ├── .claude-plugin/
             │   └── plugin.json                  # manifest
             ├── .mcp.json                        # local stdio MCP server (npx -y marmoui@latest mcp)
-            ├── hooks/                           # one-time welcome note
+            ├── hooks/                           # welcome note + Drift Gate PostToolUse hook
             ├── skills/
             │   ├── marmo-ui/SKILL.md           # model-invoked workflow
             │   └── prototype/SKILL.md          # prototype scaffolding workflow

@@ -1,0 +1,19 @@
+{
+  "name": "@marmoui/drift-action",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Marmo Drift Gate GitHub Action: design-drift annotations, job summary and a CI gate for React/Tailwind repos. Developed here, published from mahmoudilyan/marmo-drift-action.",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mahmoudilyan/marmo-drift-action.git"
+  }
+}

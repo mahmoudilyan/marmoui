@@ -1,0 +1,5 @@
+{
+	"name": "sloppy-app",
+	"private": true,
+	"description": "Fixture: a v0-style export with lots of design drift (marmoui drift tests)."
+}

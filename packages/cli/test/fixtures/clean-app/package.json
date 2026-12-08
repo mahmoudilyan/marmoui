@@ -1,0 +1,5 @@
+{
+	"name": "clean-app",
+	"private": true,
+	"description": "Fixture: tokens + components, near-zero drift (marmoui drift tests)."
+}

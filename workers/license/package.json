@@ -1,0 +1,18 @@
+{
+  "name": "@marmoui/license-worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cloudflare Worker that issues and refreshes Marmo license keys (api.marmoui.com). Standalone: not part of the pnpm workspace.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "npx wrangler@4 dev",
+    "deploy": "npx wrangler@4 deploy",
+    "tail": "npx wrangler@4 tail",
+    "sign-key": "node scripts/sign-key.mjs"
+  }
+}

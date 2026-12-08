@@ -10,6 +10,7 @@ import { RootProvider } from 'fumadocs-ui/provider/next';
 import { SearchWrapper } from '@/components/search/search-wrapper';
 import { Toaster } from '@marmoui/ui';
 import { Analytics } from '@/components/analytics';
+import { AnalyticsGate } from '@/components/analytics-gate';
 import siteConfig from '@/../site.config';
 
 const inter = Inter({
@@ -47,7 +48,9 @@ export default function RootLayout({
 					<SearchWrapper>{children}</SearchWrapper>
 				</RootProvider>
 				<Toaster />
-				<Analytics />
+				<AnalyticsGate>
+					<Analytics />
+				</AnalyticsGate>
 			</body>
 		</html>
 	);

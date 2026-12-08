@@ -10,12 +10,15 @@ import {
 	AccordionTrigger,
 	Avatar,
 	AvatarFallback,
+	Badge,
+	Button,
 	Card,
 	CardContent,
 } from '@marmoui/ui';
 import { MdCheck } from 'react-icons/md';
 import siteConfig from '@/../site.config';
 import { AgentDemo } from './agent-demo';
+import { CopyCommand } from './code-panel';
 import { agentTools } from './agent-logos';
 import { HeroSection } from './hero-section';
 
@@ -518,8 +521,7 @@ function PricingSection() {
 						Free and open source
 					</h2>
 					<p className="mt-5 font-['Plus_Jakarta_Sans',sans-serif] text-[18px] text-ink-light tracking-[-0.36px] leading-[1.5]">
-						Everything listed here is free right now. There is nothing to buy and no account to
-						create.
+						The components, docs and agent setup are free and MIT, with no account to create.
 					</p>
 				</div>
 				<div className="mx-auto max-w-xl">
@@ -554,12 +556,42 @@ function PricingSection() {
 					</div>
 				</div>
 				<p className="mt-8 text-center text-sm text-ink-light">
-					Paid plans are being reworked. Details on the{' '}
+					Drift Gate Pro, for enforcing your own design system in CI, starts at $19/mo. Details on the{' '}
 					<Link href={siteConfig.pricingUrl} className="font-medium text-primary hover:underline">
 						pricing page
 					</Link>
 					.
 				</p>
+			</div>
+		</section>
+	);
+}
+
+/* ── Drift Gate band (sits directly under the hero, links to /drift) ── */
+
+function DriftBand() {
+	return (
+		<section aria-labelledby="drift-band" className="border-y border-border-secondary bg-panel py-10 md:py-12">
+			<div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 md:flex-row md:items-center md:justify-between md:px-6">
+				<div className="max-w-2xl">
+					<Badge variant="info">New: Drift Gate</Badge>
+					<h2
+						id="drift-band"
+						className="mt-3 font-['Plus_Jakarta_Sans',sans-serif] text-[28px] font-bold text-ink-dark tracking-[-0.84px] leading-[1.2]"
+					>
+						Your design system, enforced on every AI-written PR.
+					</h2>
+					<p className="mt-2 text-[16px] leading-[1.5] text-ink-light">
+						Find hardcoded colors, off-scale spacing and raw elements in any React/Tailwind repo,
+						then block new drift in CI and inside your agent. No LLM, no account.
+					</p>
+				</div>
+				<div className="flex shrink-0 flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
+					<CopyCommand command="npx marmoui drift" />
+					<Button asChild variant="secondary" size="lg">
+						<Link href="/drift">How Drift Gate works</Link>
+					</Button>
+				</div>
 			</div>
 		</section>
 	);
@@ -642,6 +674,7 @@ export function LandingPage({ testimonials = [] }: { testimonials?: LandingTesti
 	return (
 		<>
 			<HeroSection />
+			<DriftBand />
 			<AgentDemo />
 			<WorkflowSection />
 			<ToolsSection />

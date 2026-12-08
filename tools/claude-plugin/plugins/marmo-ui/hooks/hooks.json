@@ -9,6 +9,18 @@
 					}
 				]
 			}
+		],
+		"PostToolUse": [
+			{
+				"matcher": "Edit|Write|MultiEdit",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "npx -y marmoui@latest drift --hook",
+						"timeout": 60
+					}
+				]
+			}
 		]
 	}
 }

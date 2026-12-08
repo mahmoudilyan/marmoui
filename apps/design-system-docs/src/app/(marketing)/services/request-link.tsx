@@ -3,7 +3,7 @@
 import { serviceRequestUrl } from './constants';
 
 /**
- * CTA link to the prefilled request issue. Fires a GA4 event on click;
+ * CTA link to the prefilled request email (mailto:). Fires a GA4 event on click;
  * `window.gtag` only exists in production (see components/analytics.tsx)
  * and its type is declared in components/buy-pro-button.tsx.
  */
@@ -36,8 +36,6 @@ export function ServiceRequestLink({
 	return (
 		<a
 			href={serviceRequestUrl(serviceName)}
-			target="_blank"
-			rel="noreferrer"
 			onClick={track}
 			className={className}
 		>

@@ -282,6 +282,8 @@ importers:
 
   packages/cli: {}
 
+  packages/drift-action: {}
+
   packages/ui:
     dependencies:
       '@diceui/tags-input':

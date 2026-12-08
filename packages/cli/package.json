@@ -1,18 +1,24 @@
 {
 	"name": "marmoui",
 	"version": "0.2.0",
-	"description": "Set up Marmo UI for your AI agent — one command connects Claude Code, Codex, Cursor, Gemini CLI, Windsurf, and more.",
-	"license": "MIT",
+	"description": "Set up Marmo UI for your AI agent, and catch design drift: `marmoui drift` scores hard-coded colors, arbitrary values and raw controls, gates CI, and hooks into Claude Code.",
+	"license": "SEE LICENSE IN LICENSE",
 	"mcpName": "io.github.mahmoudilyan/marmo-ui",
 	"bin": {
 		"marmoui": "bin/marmoui.js"
 	},
 	"files": [
 		"bin",
-		"mcp"
+		"mcp",
+		"src",
+		"pro",
+		"LICENSE"
 	],
 	"engines": {
 		"node": ">=18"
+	},
+	"scripts": {
+		"test": "node --test test/*.test.js"
 	},
 	"repository": {
 		"type": "git",
@@ -28,6 +34,10 @@
 		"claude",
 		"codex",
 		"cursor",
-		"gemini"
+		"gemini",
+		"design-drift",
+		"design-tokens",
+		"lint",
+		"ci"
 	]
 }

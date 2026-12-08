@@ -1,0 +1,68 @@
+name: Marmo Drift Gate
+description: Catch design drift (hard-coded colors, off-scale values, raw controls) in React/Tailwind PRs. Annotations, score and a CI gate; no LLM.
+author: Marmo UI
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  license-key:
+    description: Marmo Pro/Team license key (use a secret, e.g. secrets.MARMO_LICENSE). Enables the baseline ratchet, custom rules, component map and the sticky PR comment. Leave empty for the free built-in rules.
+    required: false
+    default: ''
+  fail-on:
+    description: Fail the job when findings at this level exist (error, warn, or none to never fail). With an active baseline only new findings count.
+    required: false
+    default: error
+  baseline:
+    description: Baseline file for the ratchet (Pro). Used only with a valid license and when the file exists. Set to "none" to disable.
+    required: false
+    default: .marmo/drift-baseline.json
+  paths:
+    description: Directories, files or globs to scan (newline or comma separated). Empty scans the project's default source folders.
+    required: false
+    default: ''
+  max-files:
+    description: Maximum number of files to scan (0 = no limit).
+    required: false
+    default: '500'
+  sarif:
+    description: Write a SARIF 2.1.0 file to this path (for github/codeql-action/upload-sarif).
+    required: false
+    default: ''
+  comment:
+    description: Post or update one sticky PR comment with the score delta and new findings (Pro; needs pull-requests write permission).
+    required: false
+    default: 'true'
+  github-token:
+    description: Token for the GitHub API (PR files fallback and the PR comment).
+    required: false
+    default: ${{ github.token }}
+  changed-only:
+    description: On pull_request events, scan only the files the PR adds or changes. Ignored on other events, which scan the repository.
+    required: false
+    default: 'true'
+  report-unused-ignores:
+    description: Report marmo-drift-ignore comments that suppressed nothing as meta/unused-ignore warnings (Pro). Also enabled by "reportUnusedIgnores" true in marmo.drift.json.
+    required: false
+    default: 'false'
+  history-file:
+    description: Where to write the drift history JSON (Pro); upload it with actions/upload-artifact. Empty writes RUNNER_TEMP/marmo-drift-history.json; a relative path is resolved against the workspace; "none" disables it.
+    required: false
+    default: ''
+
+outputs:
+  score:
+    description: Drift score, 0-100 (100 = no drift).
+  findings:
+    description: Total number of findings, including baselined ones.
+  new-findings:
+    description: Findings not covered by the baseline (equals findings when no baseline is active).
+  sarif-file:
+    description: Absolute path of the SARIF file written (empty when the sarif input is not set).
+  history-file:
+    description: Absolute path of the drift history JSON written (Pro; empty in free mode or when history-file is "none").
+
+runs:
+  using: node24
+  main: dist/index.js
