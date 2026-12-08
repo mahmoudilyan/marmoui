@@ -1,6 +1,6 @@
 {
 	"name": "marmoui",
-	"version": "0.2.0",
+	"version": "0.3.0",
 	"description": "Set up Marmo UI for your AI agent, and catch design drift: `marmoui drift` scores hard-coded colors, arbitrary values and raw controls, gates CI, and hooks into Claude Code.",
 	"license": "SEE LICENSE IN LICENSE",
 	"mcpName": "io.github.mahmoudilyan/marmo-ui",
