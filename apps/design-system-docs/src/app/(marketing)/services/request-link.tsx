@@ -1,6 +1,6 @@
 'use client';
 
-import { serviceRequestUrl } from './constants';
+import { AUDIT, AUDIT_CHECKOUT_URL, serviceRequestUrl } from './constants';
 
 /**
  * CTA link to the prefilled request email (mailto:). Fires a GA4 event on click;
@@ -22,8 +22,10 @@ export function ServiceRequestLink({
 	className?: string;
 	children: React.ReactNode;
 }) {
+	// The audit can be bought directly when its Payment Link is configured.
+	const checkoutUrl = serviceId === AUDIT.id ? AUDIT_CHECKOUT_URL : '';
 	const track = () => {
-		window.gtag?.('event', 'generate_lead', {
+		window.gtag?.('event', checkoutUrl ? 'begin_checkout' : 'generate_lead', {
 			currency: 'USD',
 			value: price,
 			service_id: serviceId,
@@ -35,7 +37,7 @@ export function ServiceRequestLink({
 
 	return (
 		<a
-			href={serviceRequestUrl(serviceName)}
+			href={checkoutUrl || serviceRequestUrl(serviceName)}
 			onClick={track}
 			className={className}
 		>

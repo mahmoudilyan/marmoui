@@ -39,18 +39,18 @@ export const FREE_FEATURES = [
 	'CLI scan with drift score: npx marmoui drift',
 	'DRIFT.md fix list your agent can work through',
 	'JSON and SARIF output',
-	'--fail-on error|warn with built-in rules',
+	'--fail-on error | warn with built-in rules',
 	'GitHub Action: annotations, job summary, blocking on built-in rules',
 	'Claude Code hook with built-in rules',
 	'Token auto-detection for Tailwind v3, v4 and CSS variables',
-	'No account, no network calls',
+	'No account. The scan makes no network calls',
 ];
 
 export const PAID_PLANS: PaidPlan[] = [
 	{
 		id: 'pro',
 		name: 'Pro',
-		summary: 'Enforce your own design system on a repo that already has drift.',
+		summary: 'For one GitHub owner. Enforce your own components on a repo that already has drift.',
 		monthly: 19,
 		annual: 190,
 		features: [
@@ -66,7 +66,7 @@ export const PAID_PLANS: PaidPlan[] = [
 	{
 		id: 'team',
 		name: 'Team',
-		summary: 'For agencies and teams running the gate across many repos.',
+		summary: 'For agencies and growing teams. Every repo in your org, one shared rule set.',
 		monthly: 49,
 		annual: 490,
 		features: [

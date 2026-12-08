@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Badge, Button, SegmentedControl } from '@marmoui/ui';
+import { Button, SegmentedControl } from '@marmoui/ui';
 import { MdCheck } from 'react-icons/md';
 import { CheckoutButton } from './checkout-button';
 import {
@@ -21,11 +21,11 @@ const BILLING_ITEMS = [
 	{ value: 'monthly', label: 'Monthly' },
 ];
 
-function FeatureList({ items }: { items: string[] }) {
+export function FeatureList({ items }: { items: string[] }) {
 	return (
 		<ul className="space-y-2.5">
 			{items.map(f => (
-				<li key={f} className="flex items-start gap-2.5 text-[14px] leading-[1.45] text-ink-dark">
+				<li key={f} className="flex items-start gap-2.5 text-sm leading-[1.45] text-ink-dark">
 					<MdCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
 					{f}
 				</li>
@@ -34,8 +34,8 @@ function FeatureList({ items }: { items: string[] }) {
 	);
 }
 
-/** Outer frame + inner card, same two-layer card the services page uses. */
-function PlanCard({
+/** One bordered card per plan; `highlight` gives the lead offer the primary border and tint. */
+export function PlanCard({
 	id,
 	highlight = false,
 	children,
@@ -48,11 +48,9 @@ function PlanCard({
 		<section
 			id={id}
 			aria-labelledby={`${id}-title`}
-			className={`scroll-mt-24 rounded-[16px] border p-4 ${highlight ? 'border-border-primary bg-primary-muted' : 'border-border-secondary bg-panel'}`}
+			className={`flex scroll-mt-24 flex-col gap-5 rounded-xl border p-6 ${highlight ? 'border-border-primary bg-primary-muted' : 'border-border-secondary bg-panel'}`}
 		>
-			<div className="flex h-full flex-col gap-5 rounded-[8px] border border-border-secondary bg-panel p-6">
-				{children}
-			</div>
+			{children}
 		</section>
 	);
 }
@@ -64,29 +62,28 @@ function PaidPlanCard({ plan, billing }: { plan: PaidPlan; billing: Billing }) {
 	const planName = `${plan.name} ${annual ? 'annual' : 'monthly'}`;
 
 	return (
-		<PlanCard id={plan.id} highlight={plan.id === 'pro'}>
+		<PlanCard id={plan.id}>
 			<div className="flex flex-col gap-1">
 				<div className="flex items-center gap-2">
 					<h2
 						id={`${plan.id}-title`}
-						className={`${heading} text-[28px] font-semibold text-ink-dark tracking-[-0.84px]`}
+						className={`${heading} text-3xl font-semibold text-ink-dark tracking-[-0.84px]`}
 					>
 						{plan.name}
 					</h2>
-					{plan.id === 'pro' && <Badge variant="info">Most teams start here</Badge>}
 				</div>
-				<p className="text-[15px] text-ink-light">{plan.summary}</p>
+				<p className="text-sm text-ink-light">{plan.summary}</p>
 			</div>
 			<div>
-				<p className={`${heading} text-[40px] font-semibold text-ink-dark tracking-[-1.2px]`}>
+				<p className={`${heading} text-4xl font-semibold text-ink-dark tracking-[-1.2px]`}>
 					${price}
-					<span className="text-[16px] font-medium text-ink-light tracking-normal">
+					<span className="text-base font-medium text-ink-light tracking-normal">
 						{annual ? ' /year' : ' /month'}
 					</span>
 				</p>
-				<p className="mt-1 text-[14px] leading-[1.45] text-ink-light">
+				<p className="mt-1 text-sm leading-[1.45] text-ink-light">
 					{annual
-						? `About $${perMonth(plan.annual)}/mo, billed yearly.`
+						? `About $${perMonth(plan.annual)}/mo, billed yearly. Or $${plan.monthly}/mo billed monthly.`
 						: `Billed monthly. $${plan.annual}/yr if paid annually.`}
 				</p>
 			</div>
@@ -95,7 +92,7 @@ function PaidPlanCard({ plan, billing }: { plan: PaidPlan; billing: Billing }) {
 				planName={planName}
 				price={price}
 				location="pricing_card"
-				variant={plan.id === 'pro' ? 'primary' : 'secondary'}
+				variant="secondary"
 				className="w-full"
 			>
 				Get {plan.name}
@@ -105,8 +102,41 @@ function PaidPlanCard({ plan, billing }: { plan: PaidPlan; billing: Billing }) {
 	);
 }
 
+/** The Free plan card. Shown first in the top row on /pricing, before the audit and Lifetime. */
+export function FreePlanCard() {
+	return (
+		<PlanCard id="free">
+			<div className="flex flex-col gap-1">
+				<h2
+					id="free-title"
+					className={`${heading} text-3xl font-semibold text-ink-dark tracking-[-0.84px]`}
+				>
+					Free
+				</h2>
+				<p className="text-sm text-ink-light">
+					For anyone with a React + Tailwind repo. Get your score and block the obvious drift.
+				</p>
+				<p className="text-sm text-ink-light">
+					On a repo that already has drift, the free gate fails on old drift too. Use --fail-on
+					error, or Pro&apos;s baseline.
+				</p>
+			</div>
+			<div>
+				<p className={`${heading} text-4xl font-semibold text-ink-dark tracking-[-1.2px]`}>
+					$0
+				</p>
+				<p className="mt-1 text-sm leading-[1.45] text-ink-light">Free forever.</p>
+			</div>
+			<Button asChild variant="secondary" size="lg" className="w-full">
+				<Link href="/drift">Run npx marmoui drift</Link>
+			</Button>
+			<FeatureList items={FREE_FEATURES} />
+		</PlanCard>
+	);
+}
+
 /**
- * Free / Pro / Team columns with an annual/monthly toggle. Annual is the
+ * Pro / Team columns with an annual/monthly toggle. Annual is the
  * default selection (spec §3). Rendered on the server with the default, then
  * interactive on the client.
  */
@@ -127,35 +157,12 @@ export function PricingPlans() {
 				/>
 			</div>
 
-			<div className="mx-auto mt-10 grid max-w-6xl gap-6 lg:grid-cols-3">
-				<PlanCard id="free">
-					<div className="flex flex-col gap-1">
-						<h2
-							id="free-title"
-							className={`${heading} text-[28px] font-semibold text-ink-dark tracking-[-0.84px]`}
-						>
-							Free
-						</h2>
-						<p className="text-[15px] text-ink-light">
-							Scan any repo and block on built-in rules. MIT, no account.
-						</p>
-					</div>
-					<div>
-						<p className={`${heading} text-[40px] font-semibold text-ink-dark tracking-[-1.2px]`}>
-							$0
-						</p>
-						<p className="mt-1 text-[14px] leading-[1.45] text-ink-light">Free forever.</p>
-					</div>
-					<Button asChild variant="secondary" size="lg" className="w-full">
-						<Link href="/drift">Run npx marmoui drift</Link>
-					</Button>
-					<FeatureList items={FREE_FEATURES} />
-				</PlanCard>
+			<div className="mx-auto mt-10 grid max-w-4xl gap-6 md:grid-cols-2">
 				{PAID_PLANS.map(plan => (
 					<PaidPlanCard key={plan.id} plan={plan} billing={billing} />
 				))}
 			</div>
-			<p className="mt-6 text-center text-[14px] text-ink-light">{PLANNED_FEATURES}</p>
+			<p className="mt-6 text-center text-sm text-ink-light">{PLANNED_FEATURES}</p>
 		</div>
 	);
 }

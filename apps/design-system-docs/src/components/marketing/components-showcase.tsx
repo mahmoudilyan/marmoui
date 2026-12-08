@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
 import { Input } from '@marmoui/ui';
 import { MdSearch } from 'react-icons/md';
 import {
@@ -36,7 +37,20 @@ export function ComponentsShowcase() {
 	return (
 		<div className="w-full bg-bg">
 			{/* Intro band — full bleed */}
-			<GalleryHero className="border-b border-border-secondary bg-bg">
+			<GalleryHero
+				className="border-b border-border-secondary bg-bg"
+				tagline="No design system yet? Start with one your agent already knows."
+				lead={
+					<>
+						70+ React components, MIT, with a free MCP that gives Claude Code, Cursor and Codex every real
+						prop. Pair it with the{' '}
+						<Link href="/drift" className="font-medium text-primary hover:underline">
+							drift score
+						</Link>{' '}
+						to keep new screens on it.
+					</>
+				}
+			>
 				<div className="relative mt-7 inline-flex max-w-full items-center gap-2 overflow-x-auto rounded-lg border border-border-secondary bg-panel px-4 py-2.5">
 					<span className="font-mono text-sm whitespace-nowrap text-ink">
 						<span className="text-ink-muted">import</span> {'{ Button, Card, Badge, DataTable }'}{' '}

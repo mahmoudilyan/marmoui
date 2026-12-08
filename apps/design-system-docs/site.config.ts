@@ -1,8 +1,13 @@
 const siteConfig = {
 	title: 'Marmo UI',
 	description:
-		'The AI agentic designer. Point Claude, Codex, Cursor, or Gemini at the Marmo MCP and ship production dashboards and apps in minutes — real components, your own style, no AI slop.',
+		'Marmo makes AI-built React + Tailwind apps look like one product: a free drift score that lists every off-system line, a $290 done-for-you audit, and a local MCP, Claude Code hook and CI check that keep the agent on your design system.',
 	keywords: [
+		'design drift',
+		'ai-built app',
+		'vibe coding',
+		'ui audit',
+		'design system linter',
 		'ai design system',
 		'mcp',
 		'agentic ui',

@@ -3,9 +3,9 @@ import { ComponentsShowcase } from '@/components/marketing/components-showcase';
 import siteConfig from '@/../site.config';
 
 export const metadata: Metadata = {
-	title: `Components — ${siteConfig.title}`,
+	title: { absolute: 'No design system yet? 70+ MIT React components | Marmo' },
 	description:
-		'Every Marmo UI component, rendered live from @marmoui/ui — buttons, forms, data display, overlays, navigation, and more.',
+		'70+ MIT React components with a free MCP that gives Claude Code, Cursor and Codex every real prop. Pair it with the drift score to keep new screens on it.',
 	keywords: [...siteConfig.keywords, 'component library', 'showcase'],
 };
 

@@ -91,6 +91,7 @@ jobs:
           NEXT_PUBLIC_CHECKOUT_TEAM_MONTHLY: ${{ vars.NEXT_PUBLIC_CHECKOUT_TEAM_MONTHLY }}
           NEXT_PUBLIC_CHECKOUT_TEAM_ANNUAL: ${{ vars.NEXT_PUBLIC_CHECKOUT_TEAM_ANNUAL }}
           NEXT_PUBLIC_CHECKOUT_LIFETIME: ${{ vars.NEXT_PUBLIC_CHECKOUT_LIFETIME }}
+          NEXT_PUBLIC_CHECKOUT_AUDIT: ${{ vars.NEXT_PUBLIC_CHECKOUT_AUDIT }}
           NEXT_PUBLIC_STRIPE_PORTAL_URL: ${{ vars.NEXT_PUBLIC_STRIPE_PORTAL_URL }}
         run: pnpm --filter @marmoui/ui build && pnpm generate:props && pnpm exec fumadocs-mdx && pnpm exec next build
 
