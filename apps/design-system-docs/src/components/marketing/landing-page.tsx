@@ -1,7 +1,5 @@
 'use client';
 
-import * as React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import {
 	Accordion,
@@ -13,14 +11,21 @@ import {
 	Badge,
 	Button,
 	Card,
-	CardContent,
 } from '@marmoui/ui';
-import { MdCheck } from 'react-icons/md';
+import { MdCheck, MdChevronRight } from 'react-icons/md';
 import siteConfig from '@/../site.config';
-import { AgentDemo } from './agent-demo';
-import { CopyCommand } from './code-panel';
+import { cn } from '@/lib/utils';
+import { PROOF_ROWS, PROOF_SCANNED_ON } from '@/app/(marketing)/drift/proof-data';
+import { FOUNDING_LEFT, FOUNDING_TOTAL, LIFETIME_PRICE, PAID_PLANS } from '@/app/(marketing)/pricing/plans';
+import { AUDIT, SPRINT } from '@/app/(marketing)/services/constants';
 import { agentTools } from './agent-logos';
+import { BeforeAfterCode, BeforeAfterUI, PRBeforeAfter } from './before-after';
+import { TERMINAL_LINES } from './before-after/drift-examples';
+import { Chip } from './before-after/shared';
+import { CodePanel, CopyCommand } from './code-panel';
 import { HeroSection } from './hero-section';
+import { HOME_FAQS } from './home-faqs';
+import { PROBLEM_CARDS } from './marketing-examples';
 
 export type LandingTestimonial = {
 	quote: string;
@@ -28,446 +33,556 @@ export type LandingTestimonial = {
 	role: string;
 };
 
-/* ── Agent workflow ── */
+/* ── Shared section chrome (token and scale classes only) ── */
 
-const workflowItems = [
-	{
-		id: 'connect',
-		title: 'Connect with one command',
-		body: 'Run npx marmoui init. It wires Claude Code, Codex, Cursor, Gemini CLI — whatever you use. From that moment your agent reads real component APIs and generation rules from a local MCP server instead of guessing from training data.',
-	},
-	{
-		id: 'generate',
-		title: 'Generate real screens, not mockups',
-		body: 'Ask for a settings page, a billing dashboard, an app shell. The agent composes actual @marmoui/ui components — DataTable, charts, forms — with real props pulled from the MCP. The code lands in your repo, ready to run.',
-	},
-	{
-		id: 'validate',
-		title: 'Validated before you ever see it',
-		body: 'Every generated file passes through the MCP review step: wrong imports, invented props, and broken compositions are caught and fixed by the agent before it reports done. That is the difference between generated and made.',
-	},
-];
-
-function McpBadge() {
+function SectionHeader({
+	id,
+	eyebrow,
+	title,
+	lead,
+	className,
+}: {
+	id: string;
+	eyebrow?: string;
+	title: React.ReactNode;
+	lead?: React.ReactNode;
+	className?: string;
+}) {
 	return (
-		<div className="mx-auto flex size-14 items-center justify-center rounded-[14px] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.12)]">
-			<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden>
-				<path
-					d="M8 7v4a4 4 0 0 0 8 0V7"
-					stroke="#8569ce"
-					strokeWidth="2"
-					strokeLinecap="round"
-				/>
-				<path d="M9 3v4M15 3v4M12 15v6" stroke="#8569ce" strokeWidth="2" strokeLinecap="round" />
-			</svg>
+		<div className={cn('mx-auto mb-10 max-w-2xl text-center md:mb-12', className)}>
+			{eyebrow && <p className="mb-3 text-sm font-semibold text-ink-primary">{eyebrow}</p>}
+			<h2
+				id={id}
+				className="font-heading text-3xl font-bold leading-tight tracking-tight text-ink-dark md:text-4xl"
+			>
+				{title}
+			</h2>
+			{lead && <p className="mt-4 text-base leading-relaxed text-ink-light md:text-lg">{lead}</p>}
 		</div>
 	);
 }
 
-/** Right-side visual for the "connect" workflow item: one config block, connected clients. */
-function ConnectVisual() {
-	return (
-		<div className="overflow-hidden rounded-[12px] bg-[#0d0d0d] shadow-[0_12px_40px_rgba(15,23,42,0.25)]">
-			<div className="border-b border-white/10 px-4 py-2.5">
-				<p className="font-mono text-[11px] font-medium text-white/50">terminal</p>
-			</div>
-			<div className="p-5 font-mono text-[13px] leading-loose">
-				<p className="text-white/90"><span className="text-white/40">$</span> npx marmoui init</p>
-				<p className="text-white/70"><span className="text-emerald-400">✓</span> Claude Code <span className="text-white/35">.mcp.json</span></p>
-				<p className="text-white/70"><span className="text-emerald-400">✓</span> Cursor <span className="text-white/35">.cursor/mcp.json</span></p>
-				<p className="text-white/70"><span className="text-emerald-400">✓</span> VS Code <span className="text-white/35">.vscode/mcp.json</span></p>
-				<p className="text-white/70"><span className="text-emerald-400">✓</span> Gemini CLI <span className="text-white/35">.gemini/settings.json</span></p>
-				<p className="mt-2 text-white/55">
-					Claude Code? <span className="text-white/80">/plugin install marmo-ui</span> adds skills + commands too.
-				</p>
-				<p className="mt-1 text-white/55">Then just ask: &ldquo;Build a billing dashboard with Marmo UI.&rdquo;</p>
-			</div>
-		</div>
-	);
-}
-
-/** Right-side visual for the "validate" workflow item: review_generated_code catching slop. */
-const validationFindings = [
-	{
-		bad: "import { Button } from '@chakra-ui/react'",
-		good: "import { Button } from '@marmoui/ui'",
-		note: 'wrong library',
-	},
-	{
-		bad: '<Tabs.List>…</Tabs.List>',
-		good: '<TabsList>…</TabsList>',
-		note: 'no namespace sub-components',
-	},
-	{
-		bad: '<DataTable paginate />',
-		good: '<DataTable pagination={{ pageSize: 10 }} />',
-		note: 'invented prop',
-	},
-];
-
-function ValidateVisual() {
-	return (
-		<div className="overflow-hidden rounded-[12px] border border-border-secondary bg-white shadow-[0_12px_40px_rgba(15,23,42,0.08)]">
-			<div className="flex items-center justify-between border-b border-border-secondary bg-panel px-4 py-2.5">
-				<p className="font-mono text-[11px] font-semibold text-ink">review_generated_code</p>
-				<span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-					3 fixed · 0 remaining
-				</span>
-			</div>
-			<div className="space-y-4 p-4">
-				{validationFindings.map(f => (
-					<div key={f.note} className="rounded-md border border-border-secondary">
-						<div className="flex items-start gap-2 border-b border-border-secondary bg-red-50/60 px-3 py-2">
-							<span className="mt-px text-[11px] font-bold text-red-500">✗</span>
-							<code className="min-w-0 flex-1 break-all font-mono text-[12px] text-red-700 line-through decoration-red-400/60">
-								{f.bad}
-							</code>
-							<span className="hidden shrink-0 rounded bg-red-100 px-1.5 py-px text-[9px] font-semibold text-red-600 sm:inline">
-								{f.note}
-							</span>
-						</div>
-						<div className="flex items-start gap-2 px-3 py-2">
-							<span className="mt-px text-[11px] font-bold text-emerald-600">✓</span>
-							<code className="min-w-0 flex-1 break-all font-mono text-[12px] text-ink-dark">{f.good}</code>
-						</div>
-					</div>
-				))}
-				<p className="text-center text-[12px] text-ink-light">
-					Errors fixed by the agent before it reports done — you only ever see the ✓ column.
-				</p>
-			</div>
-		</div>
-	);
-}
-
-/** Right-side visual for the "generate" workflow item: prompt → real code → running screen. */
-function GenerateVisual() {
-	return (
-		<div className="relative pb-16">
-			<div className="overflow-hidden rounded-[12px] border border-border-secondary bg-white shadow-[0_12px_40px_rgba(15,23,42,0.08)]">
-				<div className="flex items-center gap-2 border-b border-border-secondary bg-panel px-4 py-2.5">
-					<span className="font-mono text-[11px] font-semibold text-ink">app/billing/page.tsx</span>
-					<span className="ml-auto rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-						generated
-					</span>
-				</div>
-				<pre className="overflow-x-auto p-4 font-mono text-[12.5px] leading-relaxed text-ink-dark">
-					<code>
-						<span className="text-primary">import</span> {'{ PageHeader, Card,'}{'\n'}
-						{'  DataTable, ChartContainer }'} <span className="text-primary">from</span>{' '}
-						<span className="text-emerald-700">&apos;@marmoui/ui&apos;</span>;{'\n\n'}
-						<span className="text-primary">export default function</span> BillingPage() {'{'}
-						{'\n  '}<span className="text-primary">return</span> ({'\n'}
-						{'    <PageHeader title='}<span className="text-emerald-700">&quot;Billing&quot;</span>{' />\n'}
-						{'    <Card>\n'}
-						{'      <ChartContainer data={usage} />\n'}
-						{'    </Card>\n'}
-						{'    <DataTable columns={columns}\n'}
-						{'      data={invoices} />\n'}
-						{'  );\n'}
-						{'}'}
-					</code>
-				</pre>
-			</div>
-
-			{/* The screen that code renders — overlapping the editor */}
-			<div className="absolute -bottom-0 right-0 w-[240px] rounded-[10px] border border-border-secondary bg-white p-3 shadow-[0_16px_40px_rgba(15,23,42,0.16)]">
-				<div className="flex items-center justify-between">
-					<p className="text-[11px] font-bold tracking-tight text-ink-dark">Billing</p>
-					<span className="rounded-[3px] bg-[#141422] px-1.5 py-0.5 text-[8px] font-semibold text-white">Export</span>
-				</div>
-				<div className="mt-2 flex h-12 items-end gap-1 rounded border border-border-secondary p-1.5">
-					{[40, 65, 50, 80, 60, 92].map((h, i) => (
-						<div key={i} className="flex-1 rounded-t-[2px] bg-primary/70" style={{ height: `${h}%` }} />
-					))}
-				</div>
-				<div className="mt-2 rounded border border-border-secondary">
-					{[
-						['INV-0142', '$1,250'],
-						['INV-0141', '$840'],
-					].map(([id, amt]) => (
-						<div key={id} className="flex justify-between border-b border-border-secondary px-2 py-1 text-[9px] text-ink last:border-0">
-							<span>{id}</span>
-							<span className="tabular-nums">{amt}</span>
-						</div>
-					))}
-				</div>
-			</div>
-		</div>
-	);
-}
-
-function WorkflowSection() {
-	const [active, setActive] = React.useState(workflowItems[0].id);
-
-	return (
-		<section id="features" className="scroll-mt-20 bg-bg py-20 md:py-28">
-			<div className="mx-auto max-w-7xl px-4 md:px-6">
-				<div className="relative rounded-[8px] border-2 border-dashed border-[#dccffb] bg-white px-6 py-12 md:px-16 md:py-16 lg:px-20">
-					{/* Corner dots */}
-					<span className="absolute -left-[5px] -top-[5px] size-2 rounded-full bg-primary" aria-hidden />
-					<span className="absolute -right-[5px] -top-[5px] size-2 rounded-full bg-primary" aria-hidden />
-					<span className="absolute -bottom-[5px] -left-[5px] size-2 rounded-full bg-primary" aria-hidden />
-					<span className="absolute -bottom-[5px] -right-[5px] size-2 rounded-full bg-primary" aria-hidden />
-					<div className="mx-auto mb-14 max-w-2xl text-center">
-						<McpBadge />
-						<p className="mt-4 font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-semibold text-primary tracking-[-0.36px]">
-							Prompt to production
-						</p>
-						<h2 className="mt-2 font-['Plus_Jakarta_Sans',sans-serif] text-[40px] font-bold text-ink-dark tracking-[-1.2px] leading-[1.1] md:text-[48px]">
-							Your agent stops guessing
-						</h2>
-					</div>
-
-					<div className="grid items-start gap-10 lg:grid-cols-[440fr_584fr]">
-						<div>
-							{workflowItems.map(item => {
-								const isActive = active === item.id;
-								return (
-									<div key={item.id} className="border-b border-border-secondary py-6">
-										<button
-											type="button"
-											onClick={() => setActive(item.id)}
-											aria-expanded={isActive}
-											aria-controls={`workflow-panel-${item.id}`}
-											className="group w-full text-left"
-										>
-											<p
-												className={`font-['Plus_Jakarta_Sans',sans-serif] text-[24px] font-semibold tracking-[-0.72px] transition-colors duration-200 ${
-													isActive ? 'text-ink-dark' : 'text-ink-light group-hover:text-ink-dark'
-												}`}
-											>
-												{item.title}
-											</p>
-										</button>
-										<div
-											id={`workflow-panel-${item.id}`}
-											className={`grid transition-all duration-300 ease-out ${
-												isActive ? 'mt-3 grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-											}`}
-										>
-											<p className="overflow-hidden text-[16px] leading-relaxed text-ink-light">
-												{item.body}
-											</p>
-										</div>
-									</div>
-								);
-							})}
-						</div>
-
-						<div key={active} className="relative animate-in fade-in slide-in-from-bottom-2 duration-300">
-							{active === 'connect' && <ConnectVisual />}
-							{active === 'validate' && <ValidateVisual />}
-							{active === 'generate' && <GenerateVisual />}
-						</div>
-					</div>
-				</div>
-			</div>
-		</section>
-	);
-}
-
-/* ── Works with your tools ── */
-
-function ToolsSection() {
-	return (
-		<section id="tools" className="scroll-mt-20 bg-panel py-20 md:py-28">
-			<div className="mx-auto max-w-7xl px-4 md:px-6">
-				<div className="mx-auto mb-12 max-w-2xl text-center">
-					<p className="mb-3 font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-semibold text-primary tracking-[-0.36px]">
-						No new tool to learn
-					</p>
-					<h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-[40px] font-bold text-ink-dark tracking-[-1.2px] leading-[1.15]">
-						Works where you already work
-					</h2>
-					<p className="mt-5 font-['Plus_Jakarta_Sans',sans-serif] text-[18px] text-ink-light tracking-[-0.36px] leading-[1.5]">
-						One command connects the agent you already use. Then just ask it to build.
-					</p>
-				</div>
-
-				<div className="mx-auto grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
-					{agentTools.map(tool => (
-						<div
-							key={tool.name}
-							className="flex flex-col items-center gap-2.5 rounded-[10px] border border-border-secondary bg-white px-4 py-6 text-center"
-						>
-							{tool.mark}
-							<p className="font-['Plus_Jakarta_Sans',sans-serif] text-[14px] font-semibold text-ink-dark">
-								{tool.name}
-							</p>
-						</div>
-					))}
-				</div>
-
-				<div className="mx-auto mt-10 flex max-w-md items-center justify-center gap-3 rounded-full border border-border-secondary bg-[#0d0d0d] px-6 py-3.5">
-					<code className="font-mono text-[15px] text-white/90">
-						<span className="text-white/40">$</span> npx marmoui init
-					</code>
-				</div>
-				<p className="mt-4 text-center text-sm text-ink-light">
-					On Claude Code, the{' '}
-					<code className="rounded bg-white px-1.5 py-0.5 font-mono text-[12px] text-ink">
-						marmo-ui
-					</code>{' '}
-					plugin adds skills and slash commands on top —{' '}
-					<Link
-						href="/docs/introduction/install-agent"
-						className="font-medium text-primary hover:underline"
-					>
-						install guide
-					</Link>
-					.
-				</p>
-			</div>
-		</section>
-	);
-}
-
-/* ── Define your own style ── */
-
-const styleFeatures = [
-	{
-		title: 'One set of foundations',
-		description:
-			'Type, color, spacing, and elevation live as tokens — the base every component and every generated screen is built on.',
-		image: '/marketing/figma/benefit-core.png',
-	},
-	{
-		title: 'Your tokens, not template defaults',
-		description:
-			'Swap a brand color or tighten spacing once. Every screen your agent generates from then on carries your style — in Figma and in React.',
-		image: '/marketing/figma/benefit-dropdown.png',
-	},
-	{
-		title: 'On-brand generation',
-		description:
-			'Add a DESIGN.md to your repo — brand color, type, component inventory — and your agent generates UI that looks like yours, not like everyone else’s.',
-		image: '/marketing/figma/benefit-colors.png',
-	},
-];
-
-function StyleSection() {
-	return (
-		<section id="style" className="scroll-mt-20 bg-bg py-20 md:py-28">
-			<div className="mx-auto max-w-7xl px-4 md:px-6">
-				<div className="mx-auto mb-14 flex max-w-5xl items-start justify-between gap-8 max-md:flex-col max-md:items-center max-md:text-center">
-					<div>
-						<p className="mb-1 font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-semibold text-primary tracking-[-0.36px]">
-							Define your own style
-						</p>
-						<h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-[40px] font-bold text-ink-dark tracking-[-1.2px] leading-[1.2]">
-							Generated, but unmistakably yours
-						</h2>
-					</div>
-					<p className="max-w-lg font-['Plus_Jakarta_Sans',sans-serif] text-[18px] text-ink-light tracking-[-0.36px] leading-[1.5] md:pt-12">
-						AI slop happens when a model improvises styling. Marmo removes the improvisation: your
-						agent reads tokens and component APIs from one source and every screen comes out consistent.
-					</p>
-				</div>
-				<div className="grid gap-6 md:grid-cols-3">
-					{styleFeatures.map(feature => (
-						<Card
-							key={feature.title}
-							className="overflow-hidden rounded-[12px] border-border-secondary bg-panel"
-						>
-							<div className="relative h-[280px] overflow-hidden bg-panel">
-								<Image
-									src={feature.image}
-									alt={feature.title}
-									fill
-									className="object-cover object-top"
-									sizes="(max-width: 768px) 100vw, 33vw"
-								/>
-								<div className="absolute inset-x-0 bottom-0 h-6 bg-panel" />
-							</div>
-							<CardContent className="bg-white p-6">
-								<h3 className="font-['Plus_Jakarta_Sans',sans-serif] text-[24px] font-semibold text-ink-dark tracking-[-0.72px]">
-									{feature.title}
-								</h3>
-								<p className="mt-2 font-['Plus_Jakarta_Sans',sans-serif] text-[16px] leading-[1.5] text-ink-light tracking-[-0.32px]">
-									{feature.description}
-								</p>
-							</CardContent>
-						</Card>
-					))}
-				</div>
-			</div>
-		</section>
-	);
-}
-
-/* ── Built with Marmo ── */
-
-const portfolioItems = [
-	{ title: 'Mail App', image: '/marketing/figma/portfolio-mail.png' },
-	{ title: 'Dashboard', image: '/marketing/figma/portfolio-dashboard.png' },
-	{ title: 'Projects', image: '/marketing/figma/portfolio-projects.png' },
-];
-
-function ShowcaseSection() {
+function Section({
+	id,
+	labelledBy,
+	tone = 'bg',
+	children,
+}: {
+	id?: string;
+	labelledBy: string;
+	tone?: 'bg' | 'panel';
+	children: React.ReactNode;
+}) {
 	return (
 		<section
-			id="showcase"
-			className="scroll-mt-20 border-y border-[#ccb5fd]/30 py-20 md:py-28"
-			style={{
-				background:
-					'linear-gradient(180deg, rgba(204,181,253,0.05) 0%, rgba(255,73,138,0.05) 100%)',
-			}}
+			id={id}
+			aria-labelledby={labelledBy}
+			className={cn(
+				'scroll-mt-20 py-16 md:py-24',
+				tone === 'panel' ? 'border-y border-border-secondary bg-panel' : 'bg-bg'
+			)}
 		>
-			<div className="mx-auto max-w-7xl px-4 md:px-6">
-				<div className="mx-auto mb-14 max-w-2xl text-center">
-					<p className="mb-3 font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-semibold text-primary tracking-[-0.36px]">
-						Built with Marmo
-					</p>
-					<h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-[40px] font-bold text-ink-dark tracking-[-1.2px] leading-[1.2]">
-						Full apps, same components
-					</h2>
-					<p className="mt-5 font-['Plus_Jakarta_Sans',sans-serif] text-[18px] text-ink-light tracking-[-0.36px] leading-[1.5]">
-						Mail, analytics, project tracking — complete screens assembled from the components on
-						this page. No custom one-offs, nothing an agent couldn’t compose.
-					</p>
-				</div>
-				<div className="grid gap-8 md:grid-cols-3">
-					{portfolioItems.map(item => (
-						<div key={item.title} className="flex flex-col gap-3">
-							<div className="relative h-[193px] overflow-hidden rounded-[8px] border border-border-secondary bg-panel">
-								<Image
-									src={item.image}
-									alt={item.title}
-									fill
-									className="object-cover object-top"
-									sizes="(max-width: 768px) 100vw, 33vw"
-								/>
-							</div>
-							<p className="font-['Plus_Jakarta_Sans',sans-serif] text-center text-[18px] font-semibold text-ink-dark tracking-[-0.36px]">
-								{item.title}
-							</p>
-						</div>
-					))}
-				</div>
-				<div className="mt-12 flex justify-center">
-					<Link
-						href={siteConfig.componentsUrl}
-						className="inline-flex h-12 items-center gap-2 rounded-[6px] border border-border-secondary bg-white px-6 text-[16px] font-medium text-ink transition-colors hover:bg-panel"
-					>
-						See every component
-					</Link>
-				</div>
-			</div>
+			<div className="mx-auto max-w-7xl px-4 md:px-6">{children}</div>
 		</section>
 	);
 }
 
-/* ── Testimonials (Sanity-driven — renders nothing when the CMS is empty) ── */
+/* ── 2. The problem, in the ICP's words ── */
+
+function ProblemSection() {
+	return (
+		<Section labelledBy="problem-title" tone="panel">
+			<SectionHeader
+				id="problem-title"
+				eyebrow="The problem"
+				title="Your agent builds fast. It doesn't keep the design consistent."
+				lead="Each screen looks almost right, so you ship it. Then you notice five button styles, three grays and cards that never line up. You re-prompt “make it consistent”, and the next screen drifts again."
+			/>
+			<ul className="mx-auto grid max-w-5xl gap-4 md:grid-cols-3">
+				{PROBLEM_CARDS.map(card => (
+					<li key={card.title} className="rounded-xl border border-border-secondary bg-bg p-5">
+						<p className="text-xs font-semibold text-ink-destructive">Before</p>
+						<h3 className="mt-1 font-heading text-lg font-semibold text-ink-dark">{card.title}</h3>
+						<p className="mt-2 text-sm leading-relaxed text-ink-light">
+							<Chip side="before">{card.before}</Chip> {card.body}
+						</p>
+					</li>
+				))}
+			</ul>
+			<p className="mt-8 text-center text-base font-medium text-ink-dark">
+				Rules in CLAUDE.md help. Nothing checks whether the agent followed them.
+			</p>
+		</Section>
+	);
+}
+
+/* ── 3. What Marmo does: find, fix, keep ── */
+
+const pillars = [
+	{
+		title: 'Find',
+		code: 'npx marmoui drift',
+		body: 'Scores your repo out of 100 and lists every off-system line, grouped by file, in DRIFT.md. Free, local, about a minute.',
+	},
+	{
+		title: 'Fix',
+		code: 'DRIFT.md',
+		body: `Hand DRIFT.md to your agent, or hand the repo to us. The $${AUDIT.price} audit gives you a ranked fix list with a file reference for every finding, plus a draft DESIGN.md, in ${AUDIT.timeline}.`,
+	},
+	{
+		title: 'Keep',
+		code: 'npx marmoui init',
+		body: 'Gives Claude Code, Cursor, Codex, Windsurf or Gemini CLI your design rules (your DESIGN.md or @marmoui/ui) before it writes. The Claude Code hook makes it fix drift before it says done. The GitHub Action blocks new drift on pull requests.',
+	},
+];
+
+function WhatSection() {
+	return (
+		<Section labelledBy="what-title">
+			<SectionHeader
+				id="what-title"
+				eyebrow="What Marmo does"
+				title="Find it. Fix it. Keep it fixed."
+				lead="No AI in the check, so the same code gets the same result every time."
+			/>
+			<ul className="mx-auto grid max-w-5xl gap-4 md:grid-cols-3">
+				{pillars.map(p => (
+					<li key={p.title} className="flex flex-col gap-3 rounded-xl border border-border-secondary bg-panel p-5">
+						<h3 className="font-heading text-xl font-semibold text-ink-dark">{p.title}</h3>
+						<p className="text-sm leading-relaxed text-ink-light">{p.body}</p>
+						<code className="mt-auto self-start rounded-md border border-border-secondary bg-bg px-2.5 py-1 font-mono text-xs text-ink-dark">
+							{p.code}
+						</code>
+					</li>
+				))}
+			</ul>
+		</Section>
+	);
+}
+
+/* ── 4. Before / after: the screen ── */
+
+function ScreenSection() {
+	return (
+		<Section id="see-it" labelledBy="screen-title" tone="panel">
+			<SectionHeader
+				id="screen-title"
+				eyebrow="Before and after"
+				title="Same screen, before and after Marmo."
+				lead="Your Settings page already uses your design system. Then the agent adds a Billing card. On the left, the card as it ships when nothing checks. On the right, the same card after Marmo. The numbers mark the same spots."
+			/>
+			<BeforeAfterUI />
+		</Section>
+	);
+}
+
+/* ── Score scale, shown next to the first score on the page ── */
+
+const SCORE_BANDS = [
+	{ range: '90–100', label: 'excellent' },
+	{ range: '75–89', label: 'good' },
+	{ range: '50–74', label: 'drifting' },
+	{ range: 'under 50', label: 'heavy drift' },
+];
+
+function ScoreScale({ className }: { className?: string }) {
+	return (
+		<p className={cn('text-xs leading-relaxed text-ink-light', className)}>
+			<span className="font-semibold text-ink-dark">Drift score, 0–100:</span>{' '}
+			{SCORE_BANDS.map((b, i) => (
+				<span key={b.range}>
+					{i > 0 && ' · '}
+					<span className="font-mono text-ink">{b.range}</span> {b.label}
+				</span>
+			))}
+			.{' '}
+			<Link href="/drift#score-formula" className="font-medium text-ink-primary hover:underline">
+				How it&apos;s calculated
+			</Link>
+		</p>
+	);
+}
+
+/* ── 7. How it works: the do-it-yourself path (+ the optional "tell" half) ── */
+
+const steps = [
+	{
+		title: 'Scan',
+		command: 'npx marmoui drift',
+		body: 'Run it in any React + Tailwind repo. It finds your tokens, gives a score out of 100 and writes DRIFT.md with every finding and its fix.',
+	},
+	{
+		title: 'Fix',
+		command: 'npx marmoui init',
+		body: 'Tell your agent: "fix everything in DRIFT.md using our tokens and components." Run npx marmoui init so it gets your design system before it writes next time.',
+	},
+	{
+		title: 'Keep',
+		command: 'npx marmoui hook install',
+		body: 'Add the Claude Code hook and, if you use GitHub Actions, the Action. New drift is caught in the agent and blocked on the PR.',
+	},
+];
+
+/** From packages/drift-action/README.md (free setup). */
+const ACTION_YAML = `# .github/workflows/drift.yml
+name: Design drift
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: mahmoudilyan/marmo-drift-action@v1
+        with:
+          fail-on: error # error | warn | none`;
+
+/** Agents `npx marmoui init` writes a config for (Codex gets a printed command). */
+const SETUP_AGENTS = ['Claude Code', 'Cursor', 'Codex', 'Windsurf', 'Gemini CLI', 'VS Code'];
+
+function HowItWorksSection() {
+	const terminalText = TERMINAL_LINES.map(l => l.t).join('\n');
+	return (
+		<Section id="how-it-works" labelledBy="how-title">
+			<SectionHeader
+				id="how-title"
+				eyebrow="How it works"
+				title="Do it yourself: three steps, about five minutes to set up"
+				lead="Same rules on your laptop, in the agent and in CI. Free, no account."
+			/>
+			<ol className="mx-auto grid max-w-5xl gap-4 md:grid-cols-3">
+				{steps.map((step, i) => (
+					<li key={step.title} className="flex flex-col gap-3 rounded-xl border border-border-secondary bg-panel p-5">
+						<p className="text-sm font-semibold text-ink-primary">Step {i + 1}</p>
+						<h3 className="font-heading text-xl font-semibold text-ink-dark">{step.title}</h3>
+						<p className="text-sm leading-relaxed text-ink-light">{step.body}</p>
+						<code className="mt-auto self-start rounded-md border border-border-secondary bg-bg px-2.5 py-1 font-mono text-xs text-ink-dark">
+							{step.command}
+						</code>
+					</li>
+				))}
+			</ol>
+
+			<div className="mx-auto mt-10 grid max-w-5xl gap-4 md:gap-6 lg:grid-cols-2">
+				<div className="min-w-0">
+					<p className="mb-2 text-xs font-semibold text-ink-dark">What step 1 prints</p>
+					<CodePanel label="terminal" code={terminalText} copy={false} wrap className="[&_pre]:text-xs">
+						{TERMINAL_LINES.map((l, i) => (
+							<span key={i} className={cn('block', l.tone ? TERMINAL_TONE[l.tone] : 'text-ink')}>
+								{l.t || ' '}
+							</span>
+						))}
+					</CodePanel>
+					<p className="mt-2 text-xs leading-relaxed text-ink-light">
+						Real output of marmoui 0.3.0 on our messy test app (two rows of the rule table trimmed).
+					</p>
+					<ScoreScale className="mt-2" />
+				</div>
+				<div className="min-w-0">
+					<p className="mb-2 text-xs font-semibold text-ink-dark">Step 3 in CI: one workflow file</p>
+					<CodePanel label=".github/workflows/drift.yml" code={ACTION_YAML} className="[&_pre]:text-xs">
+						<code>{ACTION_YAML}</code>
+					</CodePanel>
+					<p className="mt-2 text-xs leading-relaxed text-ink-light">
+						On a pull request the Action scans only the files the PR adds or changes, and annotates each
+						line. Free.
+					</p>
+				</div>
+			</div>
+
+			<div className="mx-auto mt-12 max-w-4xl rounded-xl border border-border-secondary bg-panel p-6">
+				<h3 className="font-heading text-lg font-semibold text-ink-dark">
+					Optional: tell the agent before it writes
+				</h3>
+				<p className="mt-2 text-sm leading-relaxed text-ink">
+					<code className="font-mono text-ink-dark">npx marmoui init</code> connects a free local MCP server
+					to your agent. If you keep a DESIGN.md, the agent gets its rules. If you use @marmoui/ui, it also
+					gets every real component and prop. The agent guesses less, and the check has less to catch.
+				</p>
+				<ul className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-6">
+					{agentTools
+						.filter(tool => SETUP_AGENTS.includes(tool.name))
+						.map(tool => (
+							<li
+								key={tool.name}
+								className="flex flex-col items-center gap-2 rounded-lg border border-border-secondary bg-bg px-2 py-4 text-center"
+							>
+								{tool.mark}
+								<span className="text-xs font-semibold text-ink-dark">{tool.name}</span>
+							</li>
+						))}
+				</ul>
+				<p className="mt-4 text-sm leading-relaxed text-ink-light">
+					The in-agent hook is Claude Code only today. Cursor and Codex use DRIFT.md, the CLI and the GitHub
+					Action.
+				</p>
+			</div>
+			<p className="mx-auto mt-8 max-w-2xl text-center text-base text-ink-dark">
+				Lots of old drift? Pro&apos;s baseline fails only on new drift, so the app can&apos;t get worse while
+				you fix the rest.{' '}
+				<Link href="/pricing" className="font-medium text-ink-primary hover:underline">
+					See what Pro adds
+				</Link>
+			</p>
+		</Section>
+	);
+}
+
+const TERMINAL_TONE = {
+	muted: 'text-ink-light',
+	error: 'text-ink-destructive',
+	ok: 'text-ink-success',
+	strong: 'font-semibold text-ink-dark',
+} as const;
+
+/* ── 5. Before / after: the code, DRIFT.md and the hook (the centerpiece) ── */
+
+function CodeSection() {
+	return (
+		<Section labelledBy="code-title">
+			<SectionHeader
+				id="code-title"
+				eyebrow="One file, one run"
+				title="What changes in your code"
+				lead="Real output from Marmo on our test app. The left side is what agents write by default. The right side is the same file after the agent worked through DRIFT.md."
+			/>
+			<BeforeAfterCode />
+		</Section>
+	);
+}
+
+/* ── 6. The audit: the lead offer. Terms match services/page.tsx. ── */
+
+const auditGets = [
+	'A written report of where your UI drifts, with a file reference for every finding',
+	'A ranked fix list, biggest visible wins first',
+	'Your drift score today and a DRIFT.md your agent can work through',
+	'A draft DESIGN.md for your codebase',
+	`${AUDIT.bundle[0].toUpperCase()}${AUDIT.bundle.slice(1)}, so it stays fixed`,
+];
+
+function AuditSection() {
+	return (
+		<Section id="audit" labelledBy="audit-title" tone="panel">
+			<div className="mx-auto grid max-w-5xl items-start gap-8 md:grid-cols-[1.1fr_1fr] md:gap-12">
+				<div>
+					<p className="mb-3 text-sm font-semibold text-ink-primary">Audit</p>
+					<h2
+						id="audit-title"
+						className="font-heading text-3xl font-bold leading-tight tracking-tight text-ink-dark md:text-4xl"
+					>
+						Rather not do it yourself? ${AUDIT.price}, {AUDIT.timeline}.
+					</h2>
+					<p className="mt-4 text-base leading-relaxed text-ink-light md:text-lg">
+						Send us read access to your repo. We run the scan, check every finding by hand and send back
+						a report you and your agent can work from.
+					</p>
+					<div className="mt-6 flex flex-col items-start gap-3">
+						<Button asChild variant="primary" size="lg">
+							<Link href={AUDIT.href}>
+								Request the audit
+								<MdChevronRight className="size-4" aria-hidden />
+							</Link>
+						</Button>
+						<p className="text-sm leading-relaxed text-ink-light">
+							Fixed price, paid at checkout, no design system needed. {AUDIT.refund}
+						</p>
+						<Link
+							href={SPRINT.href}
+							className="inline-flex items-center gap-1 text-sm font-medium text-ink-primary hover:underline"
+						>
+							Need it fixed too? The one-week {SPRINT.name}
+							<MdChevronRight className="size-4" aria-hidden />
+						</Link>
+					</div>
+				</div>
+				<div className="rounded-xl border border-border-secondary bg-bg p-6">
+					<h3 className="font-heading text-lg font-semibold text-ink-dark">What you get</h3>
+					<ul className="mt-4 space-y-3">
+						{auditGets.map(item => (
+							<li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-dark">
+								<MdCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+								{item}
+							</li>
+						))}
+					</ul>
+				</div>
+			</div>
+		</Section>
+	);
+}
+
+/* ── 8. Why not a linter or a rules file ── */
+
+const differences = [
+	{
+		title: 'Your tokens, not a generic list',
+		// marmo-drift-ignore-next-line color/tw-palette -- quoted example in the copy, not styling
+		body: 'It reads the colors and spacing from your Tailwind config, @theme block or CSS variables, and names the token to use: bg-indigo-600 → bg-primary.',
+	},
+	{
+		title: 'Your Button, not just "no raw HTML"',
+		body: 'It finds the Button in your components/ui folder (shadcn-style, @marmoui/ui, Chakra or MUI) and flags a hand-written <button> next to it. Pro maps your own package.',
+	},
+	{
+		title: 'Inside the agent loop',
+		body: 'In Claude Code the hook runs after every edit, so the agent fixes drift before it says done. DRIFT.md gives Cursor and Codex the same list.',
+	},
+	{
+		title: 'Works on a repo that already drifted',
+		body: "Pro's baseline records today's findings and fails only on new ones, so the gate can go on today.",
+	},
+];
+
+function DifferenceSection() {
+	return (
+		<Section labelledBy="diff-title" tone="panel">
+			<SectionHeader
+				id="diff-title"
+				eyebrow="Already using a taste skill or CLAUDE.md rules?"
+				title="Taste skills tell the agent what good looks like. Marmo checks what it actually wrote."
+				lead="Keep your rules and your lint setup. A one-off polish pass wears off with the next agent-written screen; the check stays in your repo and catches it."
+			/>
+			<ul className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2">
+				{differences.map(d => (
+					<li key={d.title} className="rounded-xl border border-border-secondary bg-bg p-5">
+						<h3 className="font-heading text-lg font-semibold text-ink-dark">{d.title}</h3>
+						<p className="mt-2 text-sm leading-relaxed text-ink-light">{d.body}</p>
+					</li>
+				))}
+			</ul>
+		</Section>
+	);
+}
+
+/* ── 9. Before / after: the pull request ── */
+
+function ReviewSection() {
+	return (
+		<Section labelledBy="review-title">
+			<SectionHeader
+				id="review-title"
+				eyebrow="If you work in pull requests"
+				title="You review the logic. Marmo checks the classes."
+				lead="Without a check, someone leaves the same comments on every AI-written pull request, or nobody does and it ships. With the free GitHub Action, the check fails on the drift the PR adds and points at each line."
+			/>
+			<PRBeforeAfter />
+		</Section>
+	);
+}
+
+/* ── 10. Proof ── */
+
+/** SaaS starter, AI chat template, app-router demo: largest real finding counts first (all three detect tokens). */
+const PROOF_PICK = [4, 0, 1];
+
+const facts = [
+	'Runs locally',
+	'No LLM, no credits',
+	'No account',
+	'136 tests',
+	'MIT engine on npm',
+	'Score formula published',
+];
+
+function ProofSection() {
+	const rows = PROOF_PICK.map(i => PROOF_ROWS[i]).filter(Boolean);
+	return (
+		<Section id="proof" labelledBy="proof-title" tone="panel">
+			<SectionHeader
+				id="proof-title"
+				eyebrow="Proof"
+				title="We scanned popular open-source starters. Even they drift."
+				lead="Five well-known Next.js + Tailwind templates, pinned commits, default rules, no config. Hundreds of off-system values in the biggest one. The drift score is per 1,000 lines (75–89 good, 50–74 drifting), so big repos can score 79 to 99 and still carry hundreds of findings. If templates drift, an app built screen by screen with an agent will too."
+			/>
+			<ul className="mx-auto grid max-w-5xl gap-4 md:grid-cols-3">
+				{rows.map(row => {
+					const [rule, count] = parseRule(row.topRules[0] ?? '');
+					return (
+						<li key={row.project} className="flex flex-col gap-3 rounded-xl border border-border-secondary bg-bg p-5">
+							<p className="text-sm font-semibold leading-snug text-ink-dark">{row.project}</p>
+							<p className="font-heading text-4xl font-bold text-ink-dark">
+								{(row.errors + row.warnings).toLocaleString('en-US')}
+								<span className="ml-2 text-base font-medium text-ink-light">findings</span>
+							</p>
+							<p className="text-sm leading-relaxed text-ink">
+								{count} of them <span className="font-mono text-ink-dark">{rule}</span>
+								{rule === 'color/tw-palette' ? ': palette colors where the project has color tokens.' : '.'}
+							</p>
+							<p className="mt-auto text-xs leading-relaxed text-ink-light">
+								Errors and warnings · ≈{row.lines.toLocaleString('en-US')} lines · drift score {row.score}/100
+							</p>
+						</li>
+					);
+				})}
+			</ul>
+			<p className="mt-4 text-center text-xs text-ink-light">
+				Scanned on {PROOF_SCANNED_ON} with marmoui 0.3.0. Projects are described, not named.{' '}
+				<Link href="/drift#proof" className="font-medium text-ink-primary hover:underline">
+					See all five and the score formula
+				</Link>
+			</p>
+
+			<ul className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-2" aria-label="Facts">
+				{facts.map(f => (
+					<li key={f}>
+						<Badge variant="normal" leftIcon={<MdCheck aria-hidden />}>
+							{f}
+						</Badge>
+					</li>
+				))}
+			</ul>
+			<p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-ink-light">
+				We run it on our own code too: our component package scores 92 and our docs site 76. We&apos;re
+				fixing it.
+			</p>
+			<p className="mx-auto mt-3 max-w-2xl text-center text-sm leading-relaxed text-ink-light">
+				Built in the open. Read the code before you run it:{' '}
+				<a
+					href={siteConfig.githubMainUrl}
+					target="_blank"
+					rel="noreferrer"
+					className="font-medium text-ink-primary hover:underline"
+				>
+					source on GitHub
+				</a>
+				,{' '}
+				<a
+					href="https://www.npmjs.com/package/marmoui"
+					target="_blank"
+					rel="noreferrer"
+					className="font-medium text-ink-primary hover:underline"
+				>
+					marmoui 0.3.0 on npm
+				</a>
+				.
+			</p>
+		</Section>
+	);
+}
+
+/** "color/tw-palette (377)" → ["color/tw-palette", "377"]. */
+function parseRule(text: string): [string, string] {
+	const m = text.match(/^(.+?) \((\d+)\)$/);
+	return m ? [m[1], Number(m[2]).toLocaleString('en-US')] : [text, ''];
+}
+
+/* ── Testimonials (Sanity-driven: renders nothing when the CMS is empty) ── */
 
 function TestimonialsSection({ testimonials }: { testimonials: LandingTestimonial[] }) {
 	if (testimonials.length === 0) return null;
 	return (
-		<section className="bg-panel py-20 md:py-28">
+		<section aria-label="What people say" className="bg-bg py-16 md:py-24">
 			<div className="mx-auto max-w-7xl px-4 md:px-6">
 				<div className="grid gap-6 md:grid-cols-2">
 					{testimonials.map(t => (
-						<Card key={t.name} className="border-border-secondary bg-white p-8">
+						<Card key={t.name} className="p-8">
 							<p className="text-base leading-relaxed text-ink-dark">&ldquo;{t.quote}&rdquo;</p>
 							<div className="mt-6 flex items-center gap-3">
 								<Avatar>
@@ -491,182 +606,185 @@ function TestimonialsSection({ testimonials }: { testimonials: LandingTestimonia
 	);
 }
 
-/* ── Pricing teaser ── */
+/* ── 11. Who it's for (primary first) ── */
 
-const freeFeatures = [
-	'Every core component, MIT licensed',
-	'One-command agent setup: npx marmoui init',
-	'Component docs with props and examples',
-	'DESIGN.md support for your own brand',
-	'Light and dark mode',
-	'Use on unlimited projects',
+const audiences = [
+	{
+		title: 'Founders and solo builders',
+		body: 'Your agent built the app. Get a score, a fix list, and an agent that stays on your system.',
+		href: AUDIT.href,
+		cta: `Get the $${AUDIT.price} audit`,
+	},
+	{
+		title: 'Product teams',
+		body: 'Your own Button, agents writing PRs, a repo that already drifts. Turn on the gate today; only new drift fails.',
+		href: '/drift',
+		cta: 'How Drift Gate works',
+	},
+	{
+		title: 'Agencies',
+		body: 'A different design system per client. One Team plan covers every repo in your org.',
+		href: '/pricing#team',
+		cta: 'See the Team plan',
+	},
 ];
 
-function PricingSection() {
+function AudienceSection() {
 	return (
-		<section
-			id="pricing"
-			className="scroll-mt-20 border-y border-[#ccb5fd]/30 py-20 md:py-28"
-			style={{
-				background:
-					'linear-gradient(180deg, rgba(204,181,253,0.05) 0%, rgba(255,73,138,0.05) 100%)',
-			}}
-		>
-			<div className="mx-auto max-w-7xl px-4 md:px-6">
-				<div className="mx-auto mb-14 max-w-2xl text-center">
-					<p className="mb-3 font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-semibold text-primary tracking-[-0.36px]">
-						Pricing
-					</p>
-					<h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-[40px] font-bold text-ink-dark tracking-[-1.2px] leading-[1.2]">
-						Free and open source
-					</h2>
-					<p className="mt-5 font-['Plus_Jakarta_Sans',sans-serif] text-[18px] text-ink-light tracking-[-0.36px] leading-[1.5]">
-						The components, docs and agent setup are free and MIT, with no account to create.
-					</p>
-				</div>
-				<div className="mx-auto max-w-xl">
-					<div className="rounded-[16px] border border-[#f1e4f2] bg-white p-4">
-						<div className="flex h-full flex-col gap-5 rounded-[8px] border border-[#e6d5e7] bg-white p-6 shadow-[0_1px_1.5px_rgba(0,0,0,0.05)]">
-							<div className="flex flex-col gap-1">
-								<h3 className="font-['Plus_Jakarta_Sans',sans-serif] text-[28px] font-semibold text-ink-dark tracking-[-0.84px]">
-									Free
-								</h3>
-								<p className="font-['Plus_Jakarta_Sans',sans-serif] text-[15px] text-ink-light tracking-[-0.3px]">
-									Open-source components and docs
-								</p>
-							</div>
-							<p className="font-['Plus_Jakarta_Sans',sans-serif] text-[40px] font-semibold text-ink-dark tracking-[-1.2px]">
-								$0
-							</p>
-							<Link
-								href={siteConfig.docsUrl}
-								className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[6px] border border-border-secondary bg-white text-[16px] font-medium text-ink transition-colors hover:bg-panel"
-							>
-								Start building
-							</Link>
-							<ul className="space-y-2.5">
-								{freeFeatures.map(f => (
-									<li key={f} className="flex items-center gap-2.5 text-[14px] text-ink-dark">
-										<MdCheck className="size-4 shrink-0 text-primary" aria-hidden />
-										{f}
-									</li>
-								))}
-							</ul>
-						</div>
-					</div>
-				</div>
-				<p className="mt-8 text-center text-sm text-ink-light">
-					Drift Gate Pro, for enforcing your own design system in CI, starts at $19/mo. Details on the{' '}
-					<Link href={siteConfig.pricingUrl} className="font-medium text-primary hover:underline">
-						pricing page
-					</Link>
-					.
-				</p>
-			</div>
-		</section>
+		<Section labelledBy="who-title">
+			<SectionHeader id="who-title" eyebrow="Who it's for" title="Built for apps an AI agent wrote" />
+			<ul className="mx-auto grid max-w-5xl gap-4 md:grid-cols-3">
+				{audiences.map(a => (
+					<li key={a.title} className="flex flex-col gap-3 rounded-xl border border-border-secondary bg-panel p-6">
+						<h3 className="font-heading text-xl font-semibold text-ink-dark">{a.title}</h3>
+						<p className="text-sm leading-relaxed text-ink-light">{a.body}</p>
+						<Link
+							href={a.href}
+							className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-ink-primary hover:underline"
+						>
+							{a.cta}
+							<MdChevronRight className="size-4" aria-hidden />
+						</Link>
+					</li>
+				))}
+			</ul>
+			<p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-ink-light">
+				No design system yet? Start with{' '}
+				<Link href={siteConfig.componentsUrl} className="font-medium text-ink-primary hover:underline">
+					@marmoui/ui
+				</Link>
+				, 70+ MIT React components your agent can read through the MCP.
+			</p>
+		</Section>
 	);
 }
 
-/* ── Drift Gate band (sits directly under the hero, links to /drift) ── */
+/* ── 12. Pricing teaser (prices from pricing/plans.ts and services/constants.ts) ── */
 
-function DriftBand() {
+function PricingTeaser() {
+	const pro = PAID_PLANS.find(p => p.id === 'pro');
+	const team = PAID_PLANS.find(p => p.id === 'team');
+	const lifetimeOpen = FOUNDING_LEFT > 0;
+	const tiers = [
+		{
+			id: 'free',
+			name: 'Free',
+			price: '$0',
+			body: 'Score, DRIFT.md, Claude Code hook and CI gate on built-in rules.',
+			detail: 'No account, no card',
+			href: '/pricing#free',
+			cta: 'Free details',
+			highlight: false,
+		},
+		{
+			id: 'audit',
+			name: AUDIT.name,
+			price: `$${AUDIT.price}`,
+			body: `We find and rank it for you in ${AUDIT.timeline}. Includes ${AUDIT.bundle}.`,
+			detail: 'Fixed price, paid at checkout',
+			href: AUDIT.href,
+			cta: 'Audit details',
+			highlight: true,
+		},
+		{
+			id: 'lifetime',
+			name: 'Founding Lifetime',
+			price: `$${LIFETIME_PRICE} once`,
+			body: `Pro forever on one GitHub owner. ${FOUNDING_TOTAL} seats.`,
+			detail: lifetimeOpen ? `${FOUNDING_LEFT} of ${FOUNDING_TOTAL} left` : `All ${FOUNDING_TOTAL} sold`,
+			href: '/pricing#lifetime',
+			cta: 'Lifetime details',
+			highlight: false,
+		},
+	];
+
 	return (
-		<section aria-labelledby="drift-band" className="border-y border-border-secondary bg-panel py-10 md:py-12">
-			<div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 md:flex-row md:items-center md:justify-between md:px-6">
-				<div className="max-w-2xl">
-					<Badge variant="info">New: Drift Gate</Badge>
-					<h2
-						id="drift-band"
-						className="mt-3 font-['Plus_Jakarta_Sans',sans-serif] text-[28px] font-bold text-ink-dark tracking-[-0.84px] leading-[1.2]"
+		<Section id="pricing" labelledBy="pricing-title" tone="panel">
+			<SectionHeader
+				id="pricing-title"
+				eyebrow="Pricing"
+				title={`Free to scan. $${AUDIT.price} for a ranked fix plan. $${LIFETIME_PRICE} once to keep it.`}
+			/>
+			<ul className="mx-auto grid max-w-5xl gap-4 md:grid-cols-3">
+				{tiers.map(t => (
+					<li
+						key={t.id}
+						className={cn(
+							'flex flex-col gap-2 rounded-xl border p-6',
+							t.highlight ? 'border-border-primary bg-primary-muted' : 'border-border-secondary bg-bg'
+						)}
 					>
-						Your design system, enforced on every AI-written PR.
-					</h2>
-					<p className="mt-2 text-[16px] leading-[1.5] text-ink-light">
-						Find hardcoded colors, off-scale spacing and raw elements in any React/Tailwind repo,
-						then block new drift in CI and inside your agent. No LLM, no account.
-					</p>
-				</div>
-				<div className="flex shrink-0 flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
-					<CopyCommand command="npx marmoui drift" />
-					<Button asChild variant="secondary" size="lg">
-						<Link href="/drift">How Drift Gate works</Link>
-					</Button>
-				</div>
+						<h3 className="font-heading text-xl font-semibold text-ink-dark">{t.name}</h3>
+						<p className="font-heading text-3xl font-bold text-ink-dark">{t.price}</p>
+						<p className="text-xs text-ink-light">{t.detail}</p>
+						<p className="mt-2 text-sm leading-relaxed text-ink">{t.body}</p>
+						<Link
+							href={t.href}
+							className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-medium text-ink-primary hover:underline"
+						>
+							{t.cta}
+							<MdChevronRight className="size-4" aria-hidden />
+						</Link>
+					</li>
+				))}
+			</ul>
+			{pro && team && (
+				<p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-ink-light">
+					Or Pro ${pro.monthly}/mo, Team ${team.monthly}/mo. Pro and Lifetime add your own components and a
+					baseline, so only new drift fails.
+				</p>
+			)}
+			<div className="mt-8 flex justify-center">
+				<Button asChild variant="secondary" size="lg">
+					<Link href={siteConfig.pricingUrl}>See pricing</Link>
+				</Button>
 			</div>
-		</section>
+		</Section>
 	);
 }
 
-/* ── FAQ ── */
+/* ── 13. FAQ (top objections) ── */
 
-const faqItems = [
-	{
-		q: 'What is Marmo?',
-		a: 'An open-source React design system (@marmoui/ui) plus a free MCP server that runs locally on your machine, with no account and no token. The components are what your app ships; the MCP is what makes your AI agent good at using them — real props and generation rules instead of guesses.',
-	},
-	{
-		q: 'Which AI tools does it work with?',
-		a: 'Anything that speaks MCP: Claude Code, Codex, Cursor, Gemini CLI, Windsurf, and most agent frameworks. One config block connects it — there is no separate Marmo app to learn.',
-	},
-	{
-		q: 'How is this different from asking an agent to build UI from scratch?',
-		a: 'An unassisted agent improvises: invented props, mismatched spacing, template-shaped pages. With Marmo connected, it reads real component APIs and generation rules, and its output is checked before it reports done. Same agent, dramatically better screens.',
-	},
-	{
-		q: 'What does “no AI slop” actually mean here?',
-		a: 'Three concrete things: the agent can only use components and props that exist; every screen inherits your design tokens instead of improvised styling; and generated code passes a review step that rejects wrong imports and invented APIs.',
-	},
-	{
-		q: 'Can it match my brand?',
-		a: 'Yes. Add a DESIGN.md to your repo (brand color, type, tokens, component inventory) and agents working in the repo generate UI in your style. Without one, they generate with the default Marmo look.',
-	},
-	{
-		q: 'Do I own the generated code?',
-		a: 'Fully. Generation happens in your own agent, with your own LLM tokens, and the code lands in your repo. The components are MIT. Nothing is locked behind our runtime.',
-	},
-	{
-		q: 'What about accessibility?',
-		a: 'Components are built on accessible primitives: keyboard navigation, focus states, and ARIA roles are in place, and motion respects reduced-motion settings. Generated screens inherit all of it.',
-	},
-];
 
 function FaqSection() {
 	return (
-		<section
-			id="faq"
-			className="scroll-mt-20 py-20 md:py-28"
-			style={{ background: 'linear-gradient(180deg, #3e2572 0%, #0d0d0d 100%)' }}
-		>
-			<div className="mx-auto max-w-7xl px-4 md:px-6">
-				<div className="grid gap-12 md:grid-cols-2">
-					{/* Left: heading */}
-					<div className="md:pt-2">
-						<h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-[40px] font-bold text-white tracking-[-1.2px] leading-[1.15] md:text-[48px]">
-							Frequently Asked Questions
-						</h2>
-					</div>
-					{/* Right: one question always open, tab-like switching (no collapse) */}
-					<div>
-						<Accordion type="single" defaultValue="faq-0" className="flex flex-col gap-1">
-							{faqItems.map((item, i) => (
-								<AccordionItem
-									key={item.q}
-									value={`faq-${i}`}
-									className="mb-0 rounded-none border-0 bg-transparent px-0 py-1"
-								>
-									<AccordionTrigger className="py-3 text-left text-[17px] font-semibold text-white/60 transition-colors duration-200 hover:no-underline hover:text-white data-[state=open]:text-white [&>svg]:hidden">
-										{item.q}
-									</AccordionTrigger>
-									<AccordionContent className="pb-5 text-[15px] leading-relaxed text-white/70">
-										{item.a}
-									</AccordionContent>
-								</AccordionItem>
-							))}
-						</Accordion>
-					</div>
+		<Section id="faq" labelledBy="faq-title">
+			<SectionHeader id="faq-title" eyebrow="Questions" title="What founders ask first" />
+			<Accordion type="single" collapsible defaultValue="faq-0" className="mx-auto max-w-3xl">
+				{HOME_FAQS.map((item, i) => (
+					<AccordionItem key={item.q} value={`faq-${i}`} className="bg-panel">
+						<AccordionTrigger className="text-left text-base font-semibold text-ink-dark">
+							{item.q}
+						</AccordionTrigger>
+						<AccordionContent className="text-base leading-relaxed text-ink-light">{item.a}</AccordionContent>
+					</AccordionItem>
+				))}
+			</Accordion>
+		</Section>
+	);
+}
+
+/* ── 14. Final CTA ── */
+
+function FinalCta() {
+	return (
+		<Section labelledBy="cta-title" tone="panel">
+			<div className="mx-auto max-w-2xl text-center">
+				<h2 id="cta-title" className="font-heading text-3xl font-bold tracking-tight text-ink-dark md:text-4xl">
+					What&apos;s your app&apos;s drift score?
+				</h2>
+				<p className="mt-4 text-base leading-relaxed text-ink-light md:text-lg">
+					One command. No account. You&apos;ll know in about a minute. If it&apos;s low, we&apos;ll make the
+					fix plan for you.
+				</p>
+				<div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+					<CopyCommand command="npx marmoui drift" />
+					<Button asChild variant="primary" size="lg" className="h-12">
+						<Link href={AUDIT.href}>Get a ${AUDIT.price} audit</Link>
+					</Button>
 				</div>
 			</div>
-		</section>
+		</Section>
 	);
 }
 
@@ -674,15 +792,20 @@ export function LandingPage({ testimonials = [] }: { testimonials?: LandingTesti
 	return (
 		<>
 			<HeroSection />
-			<DriftBand />
-			<AgentDemo />
-			<WorkflowSection />
-			<ToolsSection />
-			<StyleSection />
-			<ShowcaseSection />
+			<ProblemSection />
+			<WhatSection />
+			<ScreenSection />
+			<CodeSection />
+			<AuditSection />
+			<HowItWorksSection />
+			<DifferenceSection />
+			<ReviewSection />
+			<ProofSection />
 			<TestimonialsSection testimonials={testimonials} />
-			<PricingSection />
+			<AudienceSection />
+			<PricingTeaser />
 			<FaqSection />
+			<FinalCta />
 		</>
 	);
 }

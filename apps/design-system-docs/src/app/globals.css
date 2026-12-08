@@ -35,6 +35,10 @@
 	--color-info: var(--color-blue-600);
 	--color-destructive: var(--color-red-600);
 
+	/* Light red surface for "before" code chips and highlights on the
+	   marketing before/after visuals (dark mode flips red-50 via tokens.css). */
+	--color-destructive-muted: var(--color-red-50);
+
 }
 
 /* Radix accordion open/close animation — @marmoui/ui's AccordionContent

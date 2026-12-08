@@ -485,9 +485,15 @@ export const totalComponents = componentSections.reduce((n, s) => n + s.items.le
 export function GalleryHero({
 	children,
 	className = '',
+	tagline = 'Every Component You Need',
+	lead,
 }: {
 	children?: React.ReactNode;
 	className?: string;
+	/** Bold line under the title. */
+	tagline?: React.ReactNode;
+	/** Paragraph under the tagline; defaults to the component count sentence. */
+	lead?: React.ReactNode;
 }) {
 	return (
 		<div
@@ -544,10 +550,14 @@ export function GalleryHero({
 				<span>&amp;</span>
 				<span className="border border-dashed border-[#ff9ec4] bg-panel px-3">Design</span>
 			</h1>
-			<p className="relative mt-5 text-xl font-bold text-[#2a3648]">Every Component You Need</p>
+			<p className="relative mt-5 text-xl font-bold text-[#2a3648]">{tagline}</p>
 			<p className="relative mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-light">
-				A complete library of {totalComponents}+ production-ready UI components, built for Figma and
-				ready to ship.
+				{lead ?? (
+					<>
+						A complete library of {totalComponents}+ production-ready UI components, built for Figma and
+						ready to ship.
+					</>
+				)}
 			</p>
 			{children}
 		</div>

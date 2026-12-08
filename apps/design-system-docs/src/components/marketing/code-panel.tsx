@@ -14,6 +14,7 @@ export function CodePanel({
 	label,
 	code,
 	copy = true,
+	wrap = false,
 	className,
 	children,
 }: {
@@ -23,6 +24,8 @@ export function CodePanel({
 	code: string;
 	/** Show the copy button. Defaults to true. */
 	copy?: boolean;
+	/** Wrap long lines instead of scrolling sideways (logs, hook output). */
+	wrap?: boolean;
 	className?: string;
 	/** Optional rich rendering of the code (e.g. coloured terminal lines). */
 	children?: React.ReactNode;
@@ -30,15 +33,20 @@ export function CodePanel({
 	return (
 		<div
 			className={cn(
-				'overflow-hidden rounded-[12px] border border-border-secondary bg-panel text-left',
+				'overflow-hidden rounded-lg border border-border-secondary bg-panel text-left',
 				className
 			)}
 		>
 			<div className="flex items-center justify-between gap-3 border-b border-border-secondary bg-bg px-4 py-1.5">
-				<p className="font-mono text-[12px] font-medium text-ink-light">{label}</p>
+				<p className="font-mono text-xs font-medium text-ink-light">{label}</p>
 				{copy ? <CopyButton value={code} className="size-8" /> : <span className="h-8" />}
 			</div>
-			<pre className="overflow-x-auto p-4 font-mono text-[13px] leading-[1.7] text-ink">
+			<pre
+				className={cn(
+					'p-4 font-mono text-sm leading-relaxed text-ink',
+					wrap ? 'whitespace-pre-wrap break-words' : 'overflow-x-auto'
+				)}
+			>
 				{children ?? <code>{code}</code>}
 			</pre>
 		</div>
@@ -53,11 +61,11 @@ export function CopyCommand({ command, className }: { command: string; className
 	return (
 		<div
 			className={cn(
-				'inline-flex h-12 max-w-full items-center gap-2 rounded-[6px] border border-border-secondary bg-panel pl-4 pr-1.5',
+				'inline-flex h-12 max-w-full items-center gap-2 rounded-sm border border-border-secondary bg-panel pl-4 pr-1.5',
 				className
 			)}
 		>
-			<code className="min-w-0 truncate font-mono text-[15px] text-ink-dark">
+			<code className="min-w-0 truncate font-mono text-sm text-ink-dark">
 				<span className="select-none text-ink-light">$ </span>
 				{command}
 			</code>

@@ -4,96 +4,80 @@ import Link from 'next/link';
 import Image from 'next/image';
 import siteConfig from '@/../site.config';
 import { cn } from '@/lib/utils';
-import { Drawer, DrawerContent, DrawerClose, DrawerTrigger } from '@marmoui/ui';
+import { Button, Drawer, DrawerContent, DrawerClose, DrawerTitle, DrawerTrigger } from '@marmoui/ui';
+import { MdChevronRight, MdClose, MdMenu } from 'react-icons/md';
+import { AUDIT } from '@/app/(marketing)/services/constants';
 
 const navLinks = [
+	{ label: 'How it works', href: '/#how-it-works' },
+	{ label: 'Drift score', href: '/drift' },
+	{ label: 'Audit', href: '/services' },
+	{ label: 'Pricing', href: siteConfig.pricingUrl },
 	{ label: 'Components', href: siteConfig.componentsUrl },
 	{ label: 'Docs', href: siteConfig.docsUrl },
-	{ label: 'Drift', href: '/drift' },
-	{ label: 'Services', href: '/services' },
-	{ label: 'Pricing', href: siteConfig.pricingUrl },
-	{ label: 'Updates', href: siteConfig.updatesUrl },
 ];
+
+/** The one button: the lead offer. The free scan lives in each page's hero. */
+const CTA = { label: `Get a $${AUDIT.price} audit`, href: AUDIT.href };
 
 export function MarketingHeader({ className }: { className?: string }) {
 	return (
-		<header className={cn('sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-[#e8ecef]', className)}>
-			<div className="mx-auto flex h-[60px] max-w-7xl items-center justify-between px-4 md:px-6">
-				<Link href="/" className="flex shrink-0 items-center gap-1.5">
-					<Image src="/marmo-icon.svg" alt="Marmo UI" width={40} height={40} className="size-10" priority />
-					<span
-						className="text-[18px] font-bold tracking-[-1px]"
-						style={{ backgroundImage: 'linear-gradient(171deg, #000 17%, #525252 60%)', backgroundClip: 'text', WebkitBackgroundClip: 'text', color: 'transparent' }}
-					>
-						MARMO&nbsp;UI
-					</span>
+		<header
+			className={cn('sticky top-0 z-50 border-b border-border-secondary bg-panel/95 backdrop-blur-sm', className)}
+		>
+			<div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
+				<Link href="/" className="flex shrink-0 items-center gap-1.5" aria-label="Marmo home">
+					<Image src="/marmo-icon.svg" alt="" width={40} height={40} className="size-10" priority />
+					<span className="text-lg font-bold tracking-tight text-ink-dark">Marmo</span>
 				</Link>
 
-				<nav className="flex items-center gap-4">
+				<nav aria-label="Main" className="flex items-center gap-5">
 					{navLinks.map(link => (
 						<Link
 							key={link.href}
 							href={link.href}
-							className="hidden text-[16px] font-medium text-[#434040] tracking-[-0.5px] hover:text-black transition-colors sm:inline-flex"
+							className="hidden text-base font-medium text-ink transition-colors hover:text-ink-dark lg:inline-flex"
 						>
 							{link.label}
 						</Link>
 					))}
-					<Link
-						href={siteConfig.connectUrl}
-						className="inline-flex h-[44px] items-center gap-1.5 rounded-[4px] bg-[#0d0d0d] px-5 text-[16px] font-medium text-white transition-opacity hover:opacity-90"
-					>
-						Connect agent
-						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="size-4" aria-hidden>
-							<path d="M9 18l6-6-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-						</svg>
-					</Link>
+					<Button asChild variant="primary" size="lg" className="hidden sm:inline-flex">
+						<Link href={CTA.href}>
+							{CTA.label}
+							<MdChevronRight className="size-4" aria-hidden />
+						</Link>
+					</Button>
 
 					<Drawer direction="right">
 						<DrawerTrigger asChild>
-							<button
-								type="button"
-								aria-label="Open menu"
-								className="inline-flex size-11 items-center justify-center rounded-[4px] text-[#434040] hover:bg-black/5 sm:hidden"
-							>
-								<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-									<path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-								</svg>
-							</button>
+							<Button variant="ghost" size="lg" aria-label="Open menu" className="size-11 px-0 lg:hidden">
+								<MdMenu className="size-6" aria-hidden />
+							</Button>
 						</DrawerTrigger>
-						<DrawerContent className="inset-y-0 right-0 left-auto mt-0 h-full w-[280px] rounded-none border-l">
-							<div className="flex items-center justify-between p-4 border-b border-[#e8ecef]">
-								<span className="text-[16px] font-bold">Menu</span>
+						<DrawerContent className="inset-y-0 right-0 left-auto mt-0 h-full w-72 rounded-none border-l">
+							<div className="flex items-center justify-between border-b border-border-secondary p-4">
+								<DrawerTitle className="text-base font-bold text-ink-dark">Menu</DrawerTitle>
 								<DrawerClose asChild>
-									<button
-										type="button"
-										aria-label="Close menu"
-										className="inline-flex size-9 items-center justify-center rounded-[4px] text-[#434040] hover:bg-black/5"
-									>
-										<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
-											<path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-										</svg>
-									</button>
+									<Button variant="ghost" size="md" aria-label="Close menu" className="size-9 px-0">
+										<MdClose className="size-5" aria-hidden />
+									</Button>
 								</DrawerClose>
 							</div>
-							<nav className="flex flex-col p-4 gap-1">
+							<nav aria-label="Mobile" className="flex flex-col gap-1 p-4">
 								{navLinks.map(link => (
 									<DrawerClose asChild key={link.href}>
 										<Link
 											href={link.href}
-											className="rounded-[4px] px-3 py-3 text-[16px] font-medium text-[#434040] hover:bg-black/5 hover:text-black"
+											className="rounded-sm px-3 py-3 text-base font-medium text-ink hover:bg-bg hover:text-ink-dark"
 										>
 											{link.label}
 										</Link>
 									</DrawerClose>
 								))}
 								<DrawerClose asChild>
-									<Link
-										href={siteConfig.connectUrl}
-										className="mt-2 inline-flex h-[44px] items-center justify-center gap-1.5 rounded-[4px] bg-[#0d0d0d] px-5 text-[16px] font-medium text-white"
-									>
-										Connect agent
-									</Link>
+									<Button asChild variant="primary" size="lg" className="mt-2 w-full">
+										<Link href={CTA.href}>{CTA.label}</Link>
+									</Button>
 								</DrawerClose>
 							</nav>
 						</DrawerContent>

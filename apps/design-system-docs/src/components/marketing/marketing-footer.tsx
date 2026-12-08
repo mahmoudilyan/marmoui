@@ -2,35 +2,39 @@ import Link from 'next/link';
 import Image from 'next/image';
 import siteConfig from '@/../site.config';
 
+const DRIFT_ACTION_URL = 'https://github.com/mahmoudilyan/marmo-drift-action';
+
 const columns = [
 	{
 		heading: 'Product',
 		links: [
-			{ label: 'React components', href: siteConfig.componentsUrl },
+			{ label: 'How it works', href: '/#how-it-works' },
+			{ label: 'Drift score', href: '/drift' },
+			{ label: 'Agent Drift Audit', href: '/services' },
 			{ label: 'Pricing', href: siteConfig.pricingUrl },
-			{ label: 'Services', href: '/services' },
+			{ label: 'React components', href: siteConfig.componentsUrl },
 			{ label: 'Updates', href: siteConfig.updatesUrl },
-			{ label: 'Roadmap', href: '/docs/introduction/roadmap' },
-			{ label: 'Connect your agent', href: siteConfig.connectUrl },
 			{ label: 'Blog', href: '/blog' },
+			{ label: 'Roadmap', href: '/docs/introduction/roadmap' },
 		],
 	},
 	{
 		heading: 'Docs',
 		links: [
 			{ label: 'Get started', href: siteConfig.docsUrl },
+			{ label: 'Drift Gate docs', href: '/docs/tools/drift' },
+			{ label: 'Connect your agent (MCP)', href: siteConfig.connectUrl },
 			{ label: 'Install the agent', href: '/docs/introduction/install-agent' },
 			{ label: 'DESIGN.md for AI agents', href: '/docs/tools/design-md' },
 			{ label: 'Design tokens & colors', href: '/docs/foundation/colors' },
-			{ label: 'Dashboard charts', href: '/docs/foundation/charts' },
 		],
 	},
 	{
-		heading: 'Company',
+		heading: 'Open source',
 		links: [
-			{ label: 'About', href: '/#features' },
 			{ label: 'FAQ', href: '/#faq' },
 			{ label: 'GitHub', href: siteConfig.githubMainUrl },
+			{ label: 'Drift Gate Action', href: DRIFT_ACTION_URL },
 			{ label: 'Figma library', href: siteConfig.figmaUrl },
 			{ label: 'MIT license', href: `${siteConfig.githubMainUrl}/blob/main/LICENSE` },
 		],
@@ -39,49 +43,48 @@ const columns = [
 
 export function MarketingFooter() {
 	return (
-		<footer className="bg-[#0d0d0d] text-white">
-			<div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 md:grid-cols-[1.6fr_1fr_1fr_1fr] md:px-6 md:py-20">
+		<footer className="border-t border-border-secondary bg-panel text-ink">
+			<div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-[1.6fr_1fr_1fr_1fr] md:px-6 md:py-20">
 				<div>
 					<div className="mb-4 flex items-center gap-2">
-						<Image src="/marmo-icon.svg" alt="" width={34} height={34} className="size-[34px]" />
-						<span className="text-[18px] font-bold tracking-[-1px]">MARMO&nbsp;&nbsp;UI</span>
+						<Image src="/marmo-icon.svg" alt="" width={34} height={34} className="size-9" />
+						<span className="text-lg font-bold tracking-tight text-ink-dark">Marmo</span>
 					</div>
-					<p className="max-w-[300px] text-[15px] leading-relaxed text-white/60">
-						The AI agentic designer. Connect Claude Code, Codex, Cursor, or Gemini to the Marmo
-						MCP and ship dashboards and apps in minutes — in your own style.
+					<p className="max-w-xs text-base font-semibold leading-relaxed text-ink-dark">
+						Make your AI-built app look like one product.
+					</p>
+					<p className="mt-2 max-w-xs text-sm leading-relaxed text-ink-light">
+						A free drift score lists every off-system line in your React + Tailwind code. The $290 audit
+						ranks the fixes for you. A local MCP, a Claude Code hook and a CI check keep the agent on your
+						design system.
 					</p>
 				</div>
 
 				{columns.map(col => (
-					<div key={col.heading}>
-						<p className="mb-4 text-[13px] font-bold uppercase tracking-[0.04em] text-white/45">
-							{col.heading}
-						</p>
+					<nav key={col.heading} aria-label={col.heading}>
+						<p className="mb-4 text-xs font-bold uppercase tracking-wide text-ink-light">{col.heading}</p>
 						<ul className="flex flex-col gap-3">
 							{col.links.map(link => (
 								<li key={link.label}>
-									<Link
-										href={link.href}
-										className="text-[15px] text-white/78 transition-colors hover:text-white"
-									>
+									<Link href={link.href} className="text-sm text-ink transition-colors hover:text-ink-dark">
 										{link.label}
 									</Link>
 								</li>
 							))}
 						</ul>
-					</div>
+					</nav>
 				))}
 			</div>
 
-			<div className="border-t border-white/10">
+			<div className="border-t border-border-secondary">
 				<div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-5 md:px-6">
-					<span className="text-[14px] text-white/55">© {new Date().getFullYear()} Marmo UI</span>
+					<span className="text-sm text-ink-light">© {new Date().getFullYear()} Marmo</span>
 					<div className="flex items-center gap-5">
 						<a
 							href={`${siteConfig.githubMainUrl}/blob/main/LICENSE`}
 							target="_blank"
 							rel="noreferrer"
-							className="text-[14px] text-white/55 transition-colors hover:text-white"
+							className="text-sm text-ink-light transition-colors hover:text-ink-dark"
 						>
 							License
 						</a>
@@ -89,8 +92,8 @@ export function MarketingFooter() {
 							href="https://x.com/marmoui"
 							target="_blank"
 							rel="noreferrer"
-							className="text-white/70 transition-colors hover:text-white"
-							aria-label="X (Twitter)"
+							className="text-ink-light transition-colors hover:text-ink-dark"
+							aria-label="Marmo on X"
 						>
 							<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
 								<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z" />

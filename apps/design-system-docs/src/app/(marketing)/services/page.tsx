@@ -1,16 +1,27 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Button } from '@marmoui/ui';
 import { MdCheck } from 'react-icons/md';
+import { CodePanel } from '@/components/marketing/code-panel';
+import { ScoreShift } from '@/components/marketing/before-after';
+import { PRICING_CARD_DRIFT_MD_ROWS, PRICING_CARD_FILE } from '@/components/marketing/before-after/drift-examples';
+
+const DRIFT_MD_EXCERPT = [
+	`### ${PRICING_CARD_FILE} (23)`,
+	'',
+	...PRICING_CARD_DRIFT_MD_ROWS.map(r => `${r.line}  ${r.rule}  ${r.value} → ${r.suggestion === '-' ? 'a color token' : r.suggestion}`),
+	'… 15 more',
+].join('\n');
 import siteConfig from '@/../site.config';
-import { serviceRequestUrl } from './constants';
+import { AUDIT, AUDIT_CHECKOUT_URL, SPRINT, serviceRequestUrl } from './constants';
 import { ServiceRequestLink } from './request-link';
 
 const SITE_URL = 'https://www.marmoui.com';
 const PAGE_URL = `${SITE_URL}/services`;
 
-const title = `Make Claude Code & Cursor follow your design system — fixed-price audit | ${siteConfig.title}`;
+const title = 'Agent Drift Audit ($290) for AI-built apps | Marmo';
 const description =
-	'Two fixed-price services for teams whose AI coding agents produce off-brand UI: a $290 Agent Drift Audit delivered in 3 business days, and a one-week Agent-Ready Sprint that sets up DESIGN.md, agent rule files and a validation check for your own design system.';
+	"We find where your AI-built React app's UI drifts and rank the fixes: report, fix list and draft DESIGN.md in 3 business days. Includes a year of Pro.";
 
 export const metadata: Metadata = {
 	title: { absolute: title },
@@ -30,37 +41,35 @@ const heading = "font-['Plus_Jakarta_Sans',sans-serif]";
 
 const offers = [
 	{
-		id: 'agent-drift-audit',
-		name: 'Agent Drift Audit',
-		summary: 'A written report on where agent-generated UI has drifted from your design system.',
-		price: 290,
-		priceLabel: '$290',
+		id: AUDIT.id,
+		name: AUDIT.name,
+		summary:
+			'A written report on where the UI your agent wrote drifts from your design system, with the fixes ranked so you know what to do first.',
+		price: AUDIT.price,
+		priceLabel: `$${AUDIT.price}`,
 		priceNote: 'Fixed price',
 		timeline: 'Delivered in 3 business days',
 		bundle: 'Includes 1 year of Drift Gate Pro',
-		schemaDescription:
-			'Written report listing where agent-generated UI drifts from your design system, with file references and a ranked fix list, plus a draft DESIGN.md for your codebase. Delivered in 3 business days. Includes 1 year of Marmo Drift Gate Pro.',
+		schemaDescription: AUDIT.schemaDescription,
 		get: [
+			'A ranked fix list, biggest visible wins first',
+			'A file reference for every finding',
+			'Your drift score today and a DRIFT.md fix list, from npx marmoui drift',
+			'A draft DESIGN.md for your codebase',
 			'A written report listing where agent-generated UI drifts from your design system',
 			'Hardcoded colors and spacing that bypass your tokens',
-			'Wrong or invented component props',
-			'Duplicated components',
-			'Missing tokens',
-			'A file reference for every finding',
-			'A ranked fix list',
-			'A draft DESIGN.md for your codebase',
 		],
 		provide: [
 			'Read access to one repository, or a sample of it',
-			'A pointer to where your design system lives: tokens, component library, or both',
+			'If you have a design system, a pointer to where it lives. No design system yet? The audit includes a starter DESIGN.md built from the colors and spacing your app already uses, and how to adopt Marmo UI if you want it',
 		],
-		cta: 'Request the audit',
+		cta: AUDIT_CHECKOUT_URL ? 'Buy the audit: $290' : 'Request the audit',
 	},
 	{
-		id: 'agent-ready-sprint',
-		name: 'Agent-Ready Sprint',
+		id: SPRINT.id,
+		name: SPRINT.name,
 		summary: 'One week of setup so your agent generates UI that stays inside your design system.',
-		price: 1500,
+		price: SPRINT.price,
 		priceLabel: '$1,500',
 		priceNote: 'Fixed price for the first three customers. After those three, the price is $3,000.',
 		timeline: 'One week',
@@ -86,23 +95,31 @@ const offers = [
 const steps = [
 	{
 		title: 'Request',
-		body: 'Email a prefilled request for the service you want and describe your stack and repository.',
+		body: 'Audit: pay $290 online and add your repo URL. Sprint: email a prefilled request with your stack and repository.',
 	},
 	{
-		title: 'Scope confirmed in writing',
-		body: 'You get a written scope: what will be reviewed or built, what access is needed, and the delivery date.',
+		title: 'Access and scope',
+		body: 'Within 1 business day you get an email to set up read access. For the sprint you also get a written scope and the delivery date.',
 	},
 	{
-		title: 'Invoice',
-		body: 'Once you agree to the scope, you receive an invoice for the fixed price.',
+		title: 'Payment',
+		body: 'The audit is paid at checkout and you get a Stripe receipt. The sprint is invoiced once you agree to the written scope.',
 	},
 	{
 		title: 'Delivery',
-		body: 'The audit is delivered within 3 business days and the sprint within one week, counted from the day the invoice is paid and access is granted.',
+		body: 'The audit is delivered within 3 business days and the sprint within one week, counted from the day payment is made and access is granted.',
 	},
 ];
 
 const faqs = [
+	{
+		q: "I'm not a designer. Will I understand the report?",
+		a: 'Yes. Every finding is one line of code with its fix next to it, for example a hardcoded palette color and the token to use instead, or a hand-written button and the Button component to use. Your agent can work through the list for you.',
+	},
+	{
+		q: '$290 for a report?',
+		a: "It's a fixed price, delivered in 3 business days, and it includes a year of Drift Gate Pro ($190 on its own). If the report has no finding you can act on, you get a full refund.",
+	},
 	{
 		q: 'Which stacks do you work with?',
 		a: 'React codebases styled with Tailwind CSS or CSS variables. If your stack is different, say so in the request and you will be told before any invoice whether it is a fit.',
@@ -121,7 +138,7 @@ const faqs = [
 	},
 	{
 		q: 'How do we pay?',
-		a: 'By invoice. There is no checkout on this site. The invoice is sent after the scope is confirmed in writing.',
+		a: 'The audit is paid by card at checkout (Stripe; you can add a company tax ID). The sprint is paid by invoice after the scope is confirmed in writing. The audit refund applies either way.',
 	},
 	{
 		q: 'Can we keep the request private?',
@@ -159,10 +176,88 @@ const jsonLd = [
 	},
 ];
 
-const primaryCta =
-	'inline-flex h-12 w-full items-center justify-center rounded-[6px] bg-[#141422] text-[16px] font-semibold text-white transition-opacity hover:opacity-90';
-const secondaryCta =
-	'inline-flex h-11 items-center rounded-[6px] border border-border-secondary bg-white px-5 text-[15px] font-medium text-ink transition-colors hover:bg-panel';
+
+type Offer = (typeof offers)[number];
+
+/** One service card. `wide` puts the price and button beside "What you get" and "What you provide". */
+function OfferCard({ offer, wide = false, className = '' }: { offer: Offer; wide?: boolean; className?: string }) {
+	const isAudit = offer.id === AUDIT.id;
+	return (
+		<section
+			id={offer.id}
+			aria-labelledby={`${offer.id}-title`}
+			className={`scroll-mt-24 rounded-2xl border p-4 ${isAudit ? 'border-border-primary bg-primary-muted' : 'border-border-secondary bg-panel'} ${className}`}
+		>
+			<div
+				className={`grid h-full gap-6 rounded-lg border border-border-secondary bg-panel p-6 ${wide ? 'md:grid-cols-2 md:gap-10' : ''}`}
+			>
+				<div className="flex flex-col gap-5">
+					<div className="flex flex-col gap-1">
+						<h2
+							id={`${offer.id}-title`}
+							className={`${heading} text-3xl font-semibold text-ink-dark tracking-[-0.84px]`}
+						>
+							{offer.name}
+						</h2>
+						<p className="text-sm text-ink-light">{offer.summary}</p>
+					</div>
+					<div>
+						<p className={`${heading} text-4xl font-semibold text-ink-dark tracking-[-1.2px]`}>
+							{offer.priceLabel}
+						</p>
+						<p className="mt-1 text-sm leading-[1.45] text-ink-light">{offer.priceNote}</p>
+						<p className="mt-1 text-sm font-medium leading-[1.45] text-ink-dark">{offer.timeline}</p>
+						<p className="mt-1 text-sm font-medium leading-[1.45] text-primary">
+							<Link href="/drift" className="hover:underline">
+								{offer.bundle}
+							</Link>
+						</p>
+					</div>
+					<div>
+						<Button asChild variant="primary" size="lg" className="w-full">
+							<ServiceRequestLink
+								serviceId={offer.id}
+								serviceName={offer.name}
+								price={offer.price}
+								location="offer_card"
+							>
+								{offer.cta}
+							</ServiceRequestLink>
+						</Button>
+						<PrivateNote className="mt-2 text-center text-sm text-ink-light" />
+						{isAudit && (
+							<p className="mt-2 text-center text-sm text-ink-light">
+								Not sure? Run <code className="font-mono text-ink-dark">npx marmoui drift</code> first
+								and send us your score with the request.
+							</p>
+						)}
+					</div>
+				</div>
+				<div className="flex flex-col gap-5">
+					<div>
+						<h3 className="mb-2.5 text-sm font-semibold text-ink-dark">What you get</h3>
+						<ul className="space-y-2.5">
+							{offer.get.map(item => (
+								<li key={item} className="flex items-start gap-2.5 text-sm leading-[1.45] text-ink-dark">
+									<MdCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+									{item}
+								</li>
+							))}
+						</ul>
+					</div>
+					<div>
+						<h3 className="mb-2.5 text-sm font-semibold text-ink-dark">What you need to provide</h3>
+						<ul className="list-disc space-y-2 pl-5 text-sm leading-[1.45] text-ink-light">
+							{offer.provide.map(item => (
+								<li key={item}>{item}</li>
+							))}
+						</ul>
+					</div>
+				</div>
+			</div>
+		</section>
+	);
+}
 
 function PrivateNote({ className }: { className?: string }) {
 	return (
@@ -183,103 +278,69 @@ export default function ServicesPage() {
 			<div className="mx-auto max-w-7xl px-4 py-20 md:px-6 md:py-28">
 				{/* Head */}
 				<div className="mx-auto max-w-3xl text-center">
-					<p className={`mb-3 ${heading} text-[18px] font-semibold text-primary tracking-[-0.36px]`}>
-						Services
+					<p className={`mb-3 ${heading} text-lg font-semibold text-primary tracking-[-0.36px]`}>
+						Audit and setup
 					</p>
 					<h1
-						className={`${heading} text-[40px] font-bold text-ink-dark tracking-[-1.3px] leading-[1.1] md:text-[52px]`}
+						className={`${heading} text-4xl font-bold text-ink-dark tracking-[-1.3px] leading-[1.1] md:text-5xl`}
 					>
-						Your AI agent ships off-brand UI. Get it following your design system.
+						Send us your AI-built app. Get back a ranked fix list in 3 business days.
 					</h1>
-					<p className="mt-5 text-[18px] leading-[1.5] text-ink-light">
-						Claude Code, Cursor and Codex write UI fast, but they hardcode colors, invent component
-						props and rebuild components you already have. These are two fixed-price services from
-						the maker of Marmo UI: an audit that shows where the drift is, and a one-week sprint
-						that sets your repository up so the agent stays inside your system.
+					<p className="mt-5 text-lg leading-[1.5] text-ink-light">
+						For founders who&apos;d rather not do it themselves. Fixed price, no design system needed,
+						and each service includes a year of Drift Gate Pro or Team.
 					</p>
 				</div>
 
-				{/* Offers */}
-				<div className="mx-auto mt-14 grid max-w-5xl gap-6 md:grid-cols-2">
-					{offers.map(offer => (
-						<section
-							key={offer.id}
-							id={offer.id}
-							aria-labelledby={`${offer.id}-title`}
-							className="scroll-mt-24 rounded-[16px] border border-[#f1e4f2] bg-white p-4"
-						>
-							<div className="flex h-full flex-col gap-5 rounded-[8px] border border-[#e6d5e7] bg-white p-6 shadow-[0_1px_1.5px_rgba(0,0,0,0.05)]">
-								<div className="flex flex-col gap-1">
-									<h2
-										id={`${offer.id}-title`}
-										className={`${heading} text-[28px] font-semibold text-ink-dark tracking-[-0.84px]`}
-									>
-										{offer.name}
-									</h2>
-									<p className="text-[15px] text-ink-light">{offer.summary}</p>
-								</div>
-								<div>
-									<p
-										className={`${heading} text-[40px] font-semibold text-ink-dark tracking-[-1.2px]`}
-									>
-										{offer.priceLabel}
-									</p>
-									<p className="mt-1 text-[14px] leading-[1.45] text-ink-light">{offer.priceNote}</p>
-									<p className="mt-1 text-[14px] font-medium leading-[1.45] text-ink-dark">
-										{offer.timeline}
-									</p>
-									<p className="mt-1 text-[14px] font-medium leading-[1.45] text-primary">
-										<Link href="/drift" className="hover:underline">
-											{offer.bundle}
-										</Link>
-									</p>
-								</div>
-								<div>
-									<ServiceRequestLink
-										serviceId={offer.id}
-										serviceName={offer.name}
-										price={offer.price}
-										location="offer_card"
-										className={primaryCta}
-									>
-										{offer.cta}
-									</ServiceRequestLink>
-									<PrivateNote className="mt-2 text-center text-[13px] text-ink-light" />
-								</div>
-								<div>
-									<h3 className="mb-2.5 text-[14px] font-semibold text-ink-dark">What you get</h3>
-									<ul className="space-y-2.5">
-										{offer.get.map(item => (
-											<li
-												key={item}
-												className="flex items-start gap-2.5 text-[14px] leading-[1.45] text-ink-dark"
-											>
-												<MdCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-												{item}
-											</li>
-										))}
-									</ul>
-								</div>
-								<div>
-									<h3 className="mb-2.5 text-[14px] font-semibold text-ink-dark">
-										What you need to provide
-									</h3>
-									<ul className="list-disc space-y-2 pl-5 text-[14px] leading-[1.45] text-ink-light">
-										{offer.provide.map(item => (
-											<li key={item}>{item}</li>
-										))}
-									</ul>
-								</div>
-							</div>
-						</section>
-					))}
+				{/* Offers: the audit first and full width, the sprint as the next step */}
+				<div className="mx-auto mt-14 max-w-5xl">
+					<OfferCard offer={offers[0]} wide />
 				</div>
+				<div className="mx-auto mt-14 max-w-5xl">
+					<h2 className={`text-center ${heading} text-2xl font-bold tracking-tight text-ink-dark`}>
+						When the audit shows a lot to fix
+					</h2>
+					<p className="mx-auto mt-2 max-w-xl text-center text-sm leading-relaxed text-ink-light">
+						Launching soon, or the fix list is long? The sprint sets your repo up so the agent stays on
+						your system.
+					</p>
+					<OfferCard offer={offers[1]} className="mt-6" />
+				</div>
+
+				{/* Audit before/after */}
+				<section aria-labelledby="audit-before-after" className="mx-auto mt-20 max-w-5xl">
+					<h2
+						id="audit-before-after"
+						className={`text-center ${heading} text-3xl font-bold tracking-tight text-ink-dark`}
+					>
+						What the audit gives you
+					</h2>
+					<p className="mx-auto mt-3 max-w-2xl text-center text-base leading-relaxed text-ink-light">
+						Before: a feeling that new screens look a bit off. After: a score, the rules behind it and a
+						fix list your agent can work through, file by file.
+					</p>
+					<div className="mt-8 grid items-start gap-6 md:grid-cols-2">
+						<ScoreShift />
+						<div className="min-w-0">
+							<CodePanel label="DRIFT.md (excerpt)" code={DRIFT_MD_EXCERPT} copy={false} wrap className="[&_pre]:text-xs" />
+							<p className="mt-2 text-center text-xs leading-relaxed text-ink-light">
+								Real DRIFT.md rows from our messy test app (marmoui 0.3.0), shown as line, rule and
+								value → fix. Your report lists your files.
+							</p>
+						</div>
+					</div>
+					<p className="mx-auto mt-4 max-w-2xl text-center text-xs leading-relaxed text-ink-light">
+						The score on the left is a real scan of one file from our test app, before and after the
+						agent worked through its fix list. The audit measures your repo today; your after score
+						depends on the fixes you make.
+					</p>
+				</section>
 
 				{/* How it works */}
 				<section aria-labelledby="how-it-works" className="mx-auto mt-20 max-w-5xl">
 					<h2
 						id="how-it-works"
-						className={`text-center ${heading} text-[32px] font-bold text-ink-dark tracking-[-0.96px]`}
+						className={`text-center ${heading} text-3xl font-bold text-ink-dark tracking-[-0.96px]`}
 					>
 						How it works
 					</h2>
@@ -287,13 +348,13 @@ export default function ServicesPage() {
 						{steps.map((step, i) => (
 							<li
 								key={step.title}
-								className="rounded-[12px] border border-border-secondary bg-white p-5"
+								className="rounded-xl border border-border-secondary bg-panel p-5"
 							>
-								<p className={`${heading} text-[14px] font-semibold text-primary`}>Step {i + 1}</p>
-								<h3 className={`mt-1 ${heading} text-[18px] font-semibold text-ink-dark`}>
+								<p className={`${heading} text-sm font-semibold text-primary`}>Step {i + 1}</p>
+								<h3 className={`mt-1 ${heading} text-lg font-semibold text-ink-dark`}>
 									{step.title}
 								</h3>
-								<p className="mt-2 text-[14px] leading-relaxed text-ink-light">{step.body}</p>
+								<p className="mt-2 text-sm leading-relaxed text-ink-light">{step.body}</p>
 							</li>
 						))}
 					</ol>
@@ -303,44 +364,44 @@ export default function ServicesPage() {
 				<section aria-labelledby="services-faq" className="mx-auto mt-20 max-w-3xl">
 					<h2
 						id="services-faq"
-						className={`text-center ${heading} text-[32px] font-bold text-ink-dark tracking-[-0.96px]`}
+						className={`text-center ${heading} text-3xl font-bold text-ink-dark tracking-[-0.96px]`}
 					>
 						Questions
 					</h2>
 					<dl className="mt-8 divide-y divide-border-secondary border-y border-border-secondary">
 						{faqs.map(f => (
 							<div key={f.q} className="py-5">
-								<dt className="text-[17px] font-semibold text-ink-dark">{f.q}</dt>
-								<dd className="mt-2 text-[15px] leading-relaxed text-ink-light">{f.a}</dd>
+								<dt className="text-lg font-semibold text-ink-dark">{f.q}</dt>
+								<dd className="mt-2 text-sm leading-relaxed text-ink-light">{f.a}</dd>
 							</div>
 						))}
 					</dl>
 				</section>
 
 				{/* CTA */}
-				<div className="mx-auto mt-20 max-w-2xl rounded-[12px] border border-border-secondary bg-panel px-8 py-10 text-center">
-					<h2 className={`${heading} text-[24px] font-bold text-ink-dark tracking-[-0.72px]`}>
+				<div className="mx-auto mt-20 max-w-2xl rounded-lg border border-border-secondary bg-panel px-8 py-10 text-center">
+					<h2 className={`${heading} text-2xl font-bold text-ink-dark tracking-[-0.72px]`}>
 						Request a service
 					</h2>
-					<p className="mx-auto mt-2 max-w-md text-[15px] leading-relaxed text-ink-light">
-						Each button opens a prefilled email. Nothing is charged until the scope is
-						confirmed in writing and you have an invoice.
+					<p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-light">
+						The audit button opens a Stripe checkout. The sprint button opens a prefilled
+						email; nothing is charged until its scope is confirmed in writing.
 					</p>
 					<div className="mt-6 flex flex-wrap items-center justify-center gap-3">
 						{offers.map(offer => (
-							<ServiceRequestLink
-								key={offer.id}
-								serviceId={offer.id}
-								serviceName={offer.name}
-								price={offer.price}
-								location="bottom_cta"
-								className={secondaryCta}
-							>
-								{offer.name} · {offer.priceLabel}
-							</ServiceRequestLink>
+							<Button key={offer.id} asChild variant="secondary" size="lg">
+								<ServiceRequestLink
+									serviceId={offer.id}
+									serviceName={offer.name}
+									price={offer.price}
+									location="bottom_cta"
+								>
+									{offer.name} · {offer.priceLabel}
+								</ServiceRequestLink>
+							</Button>
 						))}
 					</div>
-					<PrivateNote className="mt-4 text-[13px] text-ink-light" />
+					<PrivateNote className="mt-4 text-sm text-ink-light" />
 				</div>
 			</div>
 		</div>
