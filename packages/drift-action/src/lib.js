@@ -5,6 +5,7 @@
  * Two layouts are supported:
  *   - built action (dist/):  dist/index.js + dist/lib/{src,pro}   (self-contained, no node_modules)
  *   - development (monorepo): packages/drift-action/src/*.js + packages/cli/{src,pro}
+ *   - standalone action repo:  src/*.js + the committed dist/lib/{src,pro}
  *
  * In the built bundle every module shares dist/index.js's __dirname, so the
  * first candidate resolves to dist/lib. In development __dirname is
@@ -19,7 +20,11 @@ let cached = null;
 /** Absolute directory that contains `src/` and `pro/` of the marmoui CLI. */
 function libRoot() {
 	if (cached) return cached;
-	const candidates = [path.join(__dirname, 'lib'), path.join(__dirname, '..', '..', 'cli')];
+	const candidates = [
+		path.join(__dirname, 'lib'), // built bundle: dist/lib
+		path.join(__dirname, '..', '..', 'cli'), // monorepo: packages/cli
+		path.join(__dirname, '..', 'dist', 'lib'), // standalone action repo: src/ next to dist/
+	];
 	for (const dir of candidates) {
 		if (fs.existsSync(path.join(dir, 'src', 'drift', 'index.js'))) {
 			cached = dir;

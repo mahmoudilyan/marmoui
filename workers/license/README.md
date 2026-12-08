@@ -140,3 +140,19 @@ npm test    # node --test test/*.test.js  (Node >= 20, no install needed)
 ```
 
 The tests generate throwaway Ed25519 keypairs, inject them through `PUBLIC_KEYS` and `ED25519_PRIVATE_KEY_K1`, and mock `fetch` for Stripe and Resend. They never touch the production key or the network.
+
+## Production deployment (current)
+
+marmoui.com DNS is at Name.com, not on Cloudflare, so a Workers custom domain is
+not available. The Worker therefore runs as a **Cloudflare Pages project in
+advanced mode**:
+
+- project `marmo-license`; `api.marmoui.com` is a Pages custom domain with a
+  Name.com `CNAME api → marmo-license.pages.dev`
+- deploy: copy `src/*.js` into `<dir>/_worker.js/`, then
+  `npx wrangler@4 pages deploy <dir> --project-name marmo-license --branch main`
+- secrets: `npx wrangler@4 pages secret put NAME --project-name marmo-license`
+  (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, ED25519_PRIVATE_KEY_K1, and
+  RESEND_API_KEY / OWNER_EMAIL once email is set up)
+- without RESEND_API_KEY the webhook still copies `github_owner` and returns 200;
+  buyers get their key on /claim only
